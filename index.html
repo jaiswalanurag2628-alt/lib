@@ -43,7 +43,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
-    /* Critical layout fallbacks so shell works cleanly in all browsers and viewports */
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -74,7 +73,6 @@
       box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
     }
 
-    /* Mobile drawer state */
     @media (max-width: 1023px) {
       #sidebar {
         transform: translateX(-100%);
@@ -88,7 +86,6 @@
       }
     }
 
-    /* Desktop fixed layout */
     @media (min-width: 1024px) {
       #sidebar {
         transform: translateX(0);
@@ -106,7 +103,6 @@
       min-width: 0;
     }
 
-    /* Sidebar active link styling */
     .sidebar-link {
       display: flex;
       align-items: center;
@@ -169,7 +165,6 @@
       border-left: 3px solid #f26311;
     }
 
-    /* Accordion animation */
     .submenu {
       max-height: 0;
       overflow: hidden;
@@ -181,7 +176,6 @@
       opacity: 1;
     }
 
-    /* Strict side-by-side tables row on desktop */
     .tables-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -194,7 +188,6 @@
       }
     }
 
-    /* Section KPI Grids */
     .kpi-grid-5 {
       display: grid;
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -227,7 +220,25 @@
       }
     }
 
-    /* Custom subtle scrollbars */
+    /* Sticky right-hand Action column for Book List */
+    .sticky-action-th {
+      position: sticky;
+      right: 0;
+      z-index: 20;
+      background-color: #f8fafc;
+      box-shadow: -4px 0 8px -2px rgba(15, 23, 42, 0.08);
+    }
+    .sticky-action-td {
+      position: sticky;
+      right: 0;
+      z-index: 10;
+      background-color: #ffffff;
+      box-shadow: -4px 0 8px -2px rgba(15, 23, 42, 0.08);
+    }
+    tr:hover .sticky-action-td {
+      background-color: #f8fafc;
+    }
+
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -243,7 +254,6 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
-    /* KPI Card Elevation */
     .kpi-card {
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
@@ -252,12 +262,10 @@
       box-shadow: 0 8px 20px rgba(0, 75, 133, 0.08);
     }
 
-    /* Ensure Lucide SVGs never collapse */
     svg.lucide {
       flex-shrink: 0;
     }
 
-    /* Print rules */
     @media print {
       #sidebar,
       header,
@@ -266,6 +274,12 @@
       #toast,
       #quick-issue-modal,
       #quick-return-modal,
+      #search-catalog-modal,
+      #bl-view-modal,
+      #bl-add-stock-modal,
+      #bl-edit-stock-modal,
+      #bl-edit-modal,
+      #bl-barcode-modal,
       .no-print {
         display: none !important;
       }
@@ -292,7 +306,6 @@
 
   <!-- ==================== FIXED LEFT SIDEBAR (260px) ==================== -->
   <aside id="sidebar" aria-label="Sidebar Navigation">
-    <!-- Brand Logo Header -->
     <div class="h-16 px-4 flex items-center justify-between border-b border-white/15 shrink-0">
       <a href="#/admin/dashboard" onclick="switchView('dashboard', event)" class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-lg bg-[#f26311] flex items-center justify-center shrink-0 shadow-sm">
@@ -313,13 +326,9 @@
       </button>
     </div>
 
-    <!-- Scrollable Menu -->
     <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1">
-      <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">
-        Overview
-      </div>
+      <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">Overview</div>
 
-      <!-- Dashboard -->
       <a
         id="nav-dashboard"
         href="#/admin/dashboard"
@@ -330,17 +339,10 @@
         <span class="truncate">Dashboard</span>
       </a>
 
-      <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">
-        Management
-      </div>
+      <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">Management</div>
 
-      <!-- Manage Library -->
       <div>
-        <button
-          type="button"
-          onclick="toggleSubmenu('menu-library', this)"
-          class="sidebar-link justify-between"
-        >
+        <button type="button" onclick="toggleSubmenu('menu-library', this)" class="sidebar-link justify-between">
           <span class="flex items-center gap-3 min-w-0">
             <i data-lucide="building-2" class="w-4 h-4"></i>
             <span class="truncate">Manage Library</span>
@@ -348,21 +350,12 @@
           <i data-lucide="chevron-down" class="chevron w-4 h-4 transition-transform duration-200"></i>
         </button>
         <ul id="menu-library" class="submenu pl-9 pr-1 mt-1 space-y-0.5">
-          <li>
-            <a href="#/admin/add-library" onclick="notifyNav('Add/View a Library', event)" class="submenu-link">
-              <span>Add/View a Library</span>
-            </a>
-          </li>
+          <li><a href="#/admin/add-library" onclick="notifyNav('Add/View a Library', event)" class="submenu-link">Add/View a Library</a></li>
         </ul>
       </div>
 
-      <!-- Manage Librarian -->
       <div>
-        <button
-          type="button"
-          onclick="toggleSubmenu('menu-librarian', this)"
-          class="sidebar-link justify-between"
-        >
+        <button type="button" onclick="toggleSubmenu('menu-librarian', this)" class="sidebar-link justify-between">
           <span class="flex items-center gap-3 min-w-0">
             <i data-lucide="user-cog" class="w-4 h-4"></i>
             <span class="truncate">Manage Librarian</span>
@@ -370,45 +363,42 @@
           <i data-lucide="chevron-down" class="chevron w-4 h-4 transition-transform duration-200"></i>
         </button>
         <ul id="menu-librarian" class="submenu pl-9 pr-1 mt-1 space-y-0.5">
-          <li>
-            <a href="#/admin/list-librarian" onclick="notifyNav('View Librarian', event)" class="submenu-link">
-              <span>View Librarian</span>
-            </a>
-          </li>
+          <li><a href="#/admin/list-librarian" onclick="notifyNav('View Librarian', event)" class="submenu-link">View Librarian</a></li>
         </ul>
       </div>
 
-      <!-- Manage Books -->
+      <!-- Manage Books (EXPANDED BY DEFAULT) -->
       <div>
-        <button
-          type="button"
-          onclick="toggleSubmenu('menu-books', this)"
-          class="sidebar-link justify-between"
-        >
+        <button type="button" onclick="toggleSubmenu('menu-books', this)" class="sidebar-link justify-between">
           <span class="flex items-center gap-3 min-w-0">
             <i data-lucide="library" class="w-4 h-4"></i>
             <span class="truncate">Manage Books</span>
           </span>
-          <i data-lucide="chevron-down" class="chevron w-4 h-4 transition-transform duration-200"></i>
+          <i data-lucide="chevron-down" class="chevron w-4 h-4 transition-transform duration-200 rotate-180"></i>
         </button>
-        <ul id="menu-books" class="submenu pl-9 pr-1 mt-1 space-y-0.5">
+        <ul id="menu-books" class="submenu open pl-9 pr-1 mt-1 space-y-0.5">
           <li><a href="#/admin/add-book" onclick="notifyNav('Add a Book', event)" class="submenu-link">Add a Book</a></li>
           <li><a href="#/admin/add-books" onclick="notifyNav('Add Books', event)" class="submenu-link">Add Books</a></li>
           <li><a href="#/admin/update-books" onclick="notifyNav('Update Books', event)" class="submenu-link">Update Books</a></li>
-          <li><a href="#/admin/book-list" onclick="notifyNav('Book List', event)" class="submenu-link">Book List</a></li>
+          <li>
+            <a
+              id="nav-book-list"
+              href="#/admin/book-list"
+              onclick="switchView('book-list', event)"
+              class="submenu-link"
+            >
+              Book List
+            </a>
+          </li>
           <li><a href="#/admin/issue-book" onclick="openModal('quick-issue-modal', event)" class="submenu-link">Issue a Book</a></li>
           <li><a href="#/admin/return-book" onclick="openModal('quick-return-modal', event)" class="submenu-link">Return a Book</a></li>
-          <li><a href="#/admin/barcode" onclick="notifyNav('Generate Barcodes', event)" class="submenu-link">Generate Barcodes</a></li>
+          <li><a href="#/admin/barcode" onclick="openBarcodeModalFromNav(event)" class="submenu-link">Generate Barcodes</a></li>
         </ul>
       </div>
 
       <!-- Reports (EXPANDED BY DEFAULT) -->
       <div>
-        <button
-          type="button"
-          onclick="toggleSubmenu('menu-reports', this)"
-          class="sidebar-link justify-between"
-        >
+        <button type="button" onclick="toggleSubmenu('menu-reports', this)" class="sidebar-link justify-between">
           <span class="flex items-center gap-3 min-w-0">
             <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
             <span class="truncate">Reports</span>
@@ -424,7 +414,7 @@
               onclick="switchView('staff-return', event)"
               class="submenu-link"
             >
-              Staff-Book(s) Issue Report
+              Staff-Book(s) Return Report
             </a>
           </li>
           <li><a href="#/admin/Student-Books-Return-Report" onclick="notifyNav('Student-Book(s) Return Report', event)" class="submenu-link">Student-Book(s) Return Report</a></li>
@@ -434,27 +424,17 @@
         </ul>
       </div>
 
-      <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">
-        System
-      </div>
+      <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-sky-200/70">System</div>
 
-      <!-- Global Settings -->
-      <a
-        href="#/admin/global-settings"
-        onclick="notifyNav('Global Settings', event)"
-        class="sidebar-link"
-      >
+      <a href="#/admin/global-settings" onclick="notifyNav('Global Settings', event)" class="sidebar-link">
         <i data-lucide="settings" class="w-4 h-4"></i>
         <span class="truncate">Global Settings</span>
       </a>
     </nav>
 
-    <!-- Sidebar Footer -->
     <div class="p-3 border-t border-white/15 shrink-0">
       <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10">
-        <div class="w-8 h-8 rounded-lg bg-[#f26311] text-white flex items-center justify-center text-xs font-bold shrink-0">
-          RD
-        </div>
+        <div class="w-8 h-8 rounded-lg bg-[#f26311] text-white flex items-center justify-center text-xs font-bold shrink-0">RD</div>
         <div class="min-w-0">
           <div class="text-xs font-semibold text-white truncate">Admin Portal</div>
           <div class="text-[11px] text-sky-200 truncate">RD Public School</div>
@@ -465,9 +445,7 @@
 
   <!-- ==================== MAIN CONTENT AREA ==================== -->
   <div id="main-content">
-    <!-- Sticky White Top Header Bar (64px) -->
     <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
-      <!-- Left: Mobile Menu + Dynamic Page Title -->
       <div class="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -482,22 +460,18 @@
         </h1>
       </div>
 
-      <!-- Center: School Name -->
       <div class="hidden md:flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e6f0f8] text-[#004b85] text-xs font-semibold border border-[#004b85]/15 shrink-0">
         <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
         <span>RD Public School, Betul</span>
       </div>
 
-      <!-- Right: Date -->
       <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 shrink-0">
         <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#f26311]"></i>
         <span>SUN, 20 DEC 2026</span>
       </div>
     </header>
 
-    <!-- Scrollable Page Body -->
-    <main class="flex-1 p-4 sm:p-6 space-y-6 w-full max-w-[1600px] mx-auto">
-      <!-- Mobile School Badge -->
+    <main class="flex-1 p-4 sm:p-6 space-y-6 w-full max-w-[1600px] mx-auto min-w-0">
       <div class="md:hidden flex items-center justify-between px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#004b85]">
         <span class="inline-flex items-center gap-1.5">
           <i data-lucide="graduation-cap" class="w-4 h-4"></i>
@@ -515,11 +489,19 @@
             </div>
             <div>
               <h2 class="text-sm font-bold text-slate-900 leading-tight">Quick Actions</h2>
-              <p class="text-[11px] text-slate-500">Issue, return, or jump straight to reports</p>
+              <p class="text-[11px] text-slate-500">Issue, return, search catalog, or jump to reports</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="openSearchCatalogModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              <span>Search Any Book</span>
+            </button>
             <button
               type="button"
               onclick="openModal('quick-issue-modal')"
@@ -538,11 +520,11 @@
             </button>
             <button
               type="button"
-              onclick="openSearchCatalogModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+              onclick="switchView('book-list')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#004b85] border border-sky-200 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <i data-lucide="search" class="w-3.5 h-3.5"></i>
-              <span>Search Any Book</span>
+              <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+              <span>View Book List</span>
             </button>
             <button
               type="button"
@@ -562,7 +544,6 @@
             <span class="text-[11px] font-medium bg-white/15 px-2.5 py-0.5 rounded-full">Daily Activity</span>
           </div>
           <div class="p-4 kpi-grid-5">
-            <!-- Today's Fine -->
             <div class="kpi-card rounded-xl bg-[#f9fdff] border border-sky-200/80 p-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Today's Fine</p>
@@ -572,8 +553,6 @@
                 <i data-lucide="indian-rupee" class="w-4 h-4 text-[#f26311]"></i>
               </div>
             </div>
-
-            <!-- Periodical Received Copies -->
             <div class="kpi-card rounded-xl bg-[#f9fdff] border border-sky-200/80 p-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Periodical Received Copies</p>
@@ -583,8 +562,6 @@
                 <i data-lucide="newspaper" class="w-4 h-4 text-[#004b85]"></i>
               </div>
             </div>
-
-            <!-- Today's New Added Book(s) -->
             <div class="kpi-card rounded-xl bg-[#f9fdff] border border-sky-200/80 p-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Today's New Added Book(s)</p>
@@ -594,8 +571,6 @@
                 <i data-lucide="book-plus" class="w-4 h-4 text-emerald-600"></i>
               </div>
             </div>
-
-            <!-- Today's Return Book(s) -->
             <div class="kpi-card rounded-xl bg-[#f9fdff] border border-sky-200/80 p-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Today's Return Book(s)</p>
@@ -605,8 +580,6 @@
                 <i data-lucide="corner-up-left" class="w-4 h-4 text-indigo-600"></i>
               </div>
             </div>
-
-            <!-- Today's Issue Book(s) -->
             <div class="kpi-card rounded-xl bg-[#f9fdff] border border-sky-200/80 p-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Today's Issue Book(s)</p>
@@ -619,14 +592,13 @@
           </div>
         </section>
 
-        <!-- Section 2: Book(s) Status -->
+        <!-- Section 2: Overall Book(s) Status -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="bg-[#004b85] text-white px-5 py-3 flex items-center justify-between">
             <h2 class="text-sm font-bold tracking-wide">Book(s) Status</h2>
             <span class="text-[11px] font-medium bg-white/15 px-2.5 py-0.5 rounded-full">Inventory Snapshot</span>
           </div>
           <div class="p-4 kpi-grid-6">
-            <!-- Total Over Due Book(s) -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Over Due Book(s)</p>
@@ -636,8 +608,6 @@
                 <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
               </div>
             </div>
-
-            <!-- Total Due Book(s) -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Due Book(s)</p>
@@ -647,8 +617,6 @@
                 <i data-lucide="clock" class="w-5 h-5 text-amber-700"></i>
               </div>
             </div>
-
-            <!-- Total Book(s) in Circulation -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Book(s) in Circulation</p>
@@ -658,8 +626,6 @@
                 <i data-lucide="repeat" class="w-5 h-5 text-[#004b85]"></i>
               </div>
             </div>
-
-            <!-- Total Discarded/Lost Book(s) -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Discarded/Lost Book(s)</p>
@@ -669,23 +635,19 @@
                 <i data-lucide="book-x" class="w-5 h-5 text-slate-600"></i>
               </div>
             </div>
-
-            <!-- Total Book(s) Available in Library -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Book(s) Available in Library</p>
-                <p id="kpi-total-available" class="mt-2 text-2xl font-extrabold text-emerald-800 tabular-nums">18414</p>
+                <p id="kpi-total-available" class="mt-2 text-2xl font-extrabold text-emerald-800 tabular-nums">18,414</p>
               </div>
               <div class="w-10 h-10 rounded-lg bg-white/80 border border-amber-200 flex items-center justify-center shrink-0">
                 <i data-lucide="book-check" class="w-5 h-5 text-emerald-700"></i>
               </div>
             </div>
-
-            <!-- Total No copies of Book(s) -->
             <div class="kpi-card rounded-xl bg-[#feebb9] border border-amber-300/80 p-4 flex items-start justify-between gap-3">
               <div>
                 <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total No copies of Book(s)</p>
-                <p id="kpi-total-copies" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">19529</p>
+                <p id="kpi-total-copies" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">19,529</p>
               </div>
               <div class="w-10 h-10 rounded-lg bg-white/80 border border-amber-200 flex items-center justify-center shrink-0">
                 <i data-lucide="layers" class="w-5 h-5 text-[#f26311]"></i>
@@ -694,9 +656,8 @@
           </div>
         </section>
 
-        <!-- Section 2B: Derived Analytical KPI Strip -->
+        <!-- Derived Analytical KPI Strip -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Derived Analytical KPIs">
-          <!-- Overdue Rate -->
           <div class="kpi-card bg-white rounded-xl border border-rose-200 p-4 shadow-sm flex items-start justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Overdue Rate</p>
@@ -707,8 +668,6 @@
               <i data-lucide="trending-up" class="w-4 h-4 text-rose-600"></i>
             </div>
           </div>
-
-          <!-- Shelf Availability -->
           <div class="kpi-card bg-white rounded-xl border border-emerald-200 p-4 shadow-sm flex items-start justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Shelf Availability</p>
@@ -719,8 +678,6 @@
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
             </div>
           </div>
-
-          <!-- Circulation Rate -->
           <div class="kpi-card bg-white rounded-xl border border-sky-200 p-4 shadow-sm flex items-start justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-[#004b85] uppercase tracking-wider">Circulation Rate</p>
@@ -731,12 +688,10 @@
               <i data-lucide="activity" class="w-4 h-4 text-[#004b85]"></i>
             </div>
           </div>
-
-          <!-- Unaccounted / Reserve Gap -->
           <div class="kpi-card bg-white rounded-xl border border-amber-200 p-4 shadow-sm flex items-start justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-amber-800 uppercase tracking-wider">Unaccounted / Reserve Gap</p>
-              <p id="kpi-reserve-gap" class="mt-1.5 text-2xl font-extrabold text-amber-700 tabular-nums">874</p>
+              <p id="kpi-reserve-gap" class="mt-1.5 text-2xl font-extrabold text-amber-700 tabular-nums">874 copies</p>
               <p id="kpi-reserve-sub" class="mt-0.5 text-[11px] text-slate-500">19,529 &minus; 18,414 &minus; 241 copies</p>
             </div>
             <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
@@ -745,7 +700,7 @@
           </div>
         </section>
 
-        <!-- Library Health Insights & Graphical Analytics (Chart.js) -->
+        <!-- Library Health Insights & Graphical Analytics -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="bg-[#004b85] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold tracking-wide">Library Health &amp; Graphical Analytics</h2>
@@ -755,7 +710,6 @@
           </div>
 
           <div class="p-4 sm:p-5 space-y-5">
-            <!-- Stacked Progress Bar Overview -->
             <div>
               <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex gap-0.5 p-0.5 border border-slate-200">
                 <div id="bar-available" class="h-full bg-emerald-600 rounded-l-full transition-all duration-300" style="width: 94.3%;"></div>
@@ -781,9 +735,7 @@
               </div>
             </div>
 
-            <!-- 3-Column Chart.js Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
-              <!-- Chart 1: Inventory Distribution (Doughnut) -->
               <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 flex flex-col">
                 <div class="mb-3">
                   <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Inventory Distribution</h3>
@@ -794,18 +746,16 @@
                 </div>
               </div>
 
-              <!-- Chart 2: Circulation Health (Horizontal Bar) -->
               <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 flex flex-col">
                 <div class="mb-3">
                   <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Circulation Health</h3>
-                  <p class="text-[11px] text-slate-500">Overdue vs due today vs active non-overdue</p>
+                  <p class="text-[11px] text-slate-500">Overdue vs due today vs active on time</p>
                 </div>
                 <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
                   <canvas id="chart-circulation"></canvas>
                 </div>
               </div>
 
-              <!-- Chart 3: Monthly Circulation Trend (Line/Area) -->
               <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 flex flex-col">
                 <div class="mb-3 flex items-start justify-between gap-2">
                   <div>
@@ -822,25 +772,20 @@
           </div>
         </section>
 
-        <!-- STRICTLY TWO SIDE-BY-SIDE TABLE CARDS ON DESKTOP -->
+        <!-- Side-by-side desktop tables -->
         <section class="tables-grid" aria-label="Daily Book Transactions">
-          <!-- Left Card: Today's Issue Book(s) -->
+          <!-- Today's Issue Book(s) -->
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-w-0">
             <div class="bg-[#004b85] text-white px-4 py-3 flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold tracking-wide truncate">Today's Issue Book(s)</h3>
               <span id="issue-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold shrink-0">0 Records</span>
             </div>
 
-            <!-- Controls -->
             <div class="p-3.5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span>Show</span>
-                  <select
-                    id="issue-entries"
-                    onchange="renderDashboardTable('issue')"
-                    class="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#004b85]"
-                  >
+                  <select id="issue-entries" onchange="renderDashboardTable('issue')" class="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-700">
                     <option value="5">5</option>
                     <option value="10">10</option>
                     <option value="25">25</option>
@@ -851,21 +796,11 @@
                 </label>
 
                 <div class="no-print inline-flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="exportDashboardTable('issue', 'excel')"
-                    title="Export Today's Issue Books to Excel"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
+                  <button type="button" onclick="exportDashboardTable('issue', 'excel')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">
                     <i data-lucide="sheet" class="w-3 h-3"></i>
                     <span>Excel</span>
                   </button>
-                  <button
-                    type="button"
-                    onclick="exportDashboardTable('issue', 'pdf')"
-                    title="Export Today's Issue Books to PDF"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
+                  <button type="button" onclick="exportDashboardTable('issue', 'pdf')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold cursor-pointer">
                     <i data-lucide="file-text" class="w-3 h-3"></i>
                     <span>PDF</span>
                   </button>
@@ -874,17 +809,10 @@
 
               <div class="relative w-full sm:w-52">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="issue-search"
-                  type="search"
-                  oninput="renderDashboardTable('issue')"
-                  placeholder="Search By Name, Book, Class"
-                  class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]"
-                />
+                <input id="issue-search" type="search" oninput="renderDashboardTable('issue')" placeholder="Search By Name, Book, Class" class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]" />
               </div>
             </div>
 
-            <!-- Table -->
             <div class="overflow-x-auto flex-1">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -900,7 +828,6 @@
               </table>
             </div>
 
-            <!-- Pagination Footer -->
             <div class="px-4 py-3 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
               <p id="issue-info" class="text-xs font-medium text-slate-500">Showing 0 to 0 of 0 entries</p>
               <div class="inline-flex items-center gap-1.5">
@@ -910,23 +837,18 @@
             </div>
           </div>
 
-          <!-- Right Card: Today's Due Book(s) -->
+          <!-- Today's Due Book(s) -->
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-w-0">
             <div class="bg-[#004b85] text-white px-4 py-3 flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold tracking-wide truncate">Today's Due Book(s)</h3>
               <span id="due-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold shrink-0">0 Records</span>
             </div>
 
-            <!-- Controls -->
             <div class="p-3.5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span>Show</span>
-                  <select
-                    id="due-entries"
-                    onchange="renderDashboardTable('due')"
-                    class="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#004b85]"
-                  >
+                  <select id="due-entries" onchange="renderDashboardTable('due')" class="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-700">
                     <option value="5">5</option>
                     <option value="10">10</option>
                     <option value="25">25</option>
@@ -937,21 +859,11 @@
                 </label>
 
                 <div class="no-print inline-flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="exportDashboardTable('due', 'excel')"
-                    title="Export Today's Due Books to Excel"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
+                  <button type="button" onclick="exportDashboardTable('due', 'excel')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">
                     <i data-lucide="sheet" class="w-3 h-3"></i>
                     <span>Excel</span>
                   </button>
-                  <button
-                    type="button"
-                    onclick="exportDashboardTable('due', 'pdf')"
-                    title="Export Today's Due Books to PDF"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
+                  <button type="button" onclick="exportDashboardTable('due', 'pdf')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold cursor-pointer">
                     <i data-lucide="file-text" class="w-3 h-3"></i>
                     <span>PDF</span>
                   </button>
@@ -960,17 +872,10 @@
 
               <div class="relative w-full sm:w-52">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="due-search"
-                  type="search"
-                  oninput="renderDashboardTable('due')"
-                  placeholder="Search By Name, Book, Class"
-                  class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]"
-                />
+                <input id="due-search" type="search" oninput="renderDashboardTable('due')" placeholder="Search By Name, Book, Class" class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]" />
               </div>
             </div>
 
-            <!-- Table -->
             <div class="overflow-x-auto flex-1">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -987,7 +892,6 @@
               </table>
             </div>
 
-            <!-- Pagination Footer -->
             <div class="px-4 py-3 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
               <p id="due-info" class="text-xs font-medium text-slate-500">Showing 0 to 0 of 0 entries</p>
               <div class="inline-flex items-center gap-1.5">
@@ -999,18 +903,234 @@
         </section>
       </div>
 
-      <!-- ==================== VIEW 2: STAFF-BOOKS-RETURN-REPORT ==================== -->
+      <!-- ==================== VIEW 2: BOOK LIST ==================== -->
+      <div id="view-book-list" class="hidden space-y-5 min-w-0">
+        <!-- Compact 4-Card KPI Strip -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Book List KPIs">
+          <div class="kpi-card bg-[#f9fdff] rounded-xl border border-sky-200 p-4 shadow-sm flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Total Catalog Entries</p>
+              <p id="bl-kpi-total" class="mt-1.5 text-2xl font-extrabold text-[#004b85] tabular-nums">18,402</p>
+              <p id="bl-kpi-filtered" class="mt-0.5 text-[11px] text-slate-500">Showing 16 filtered entries</p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-white border border-sky-100 flex items-center justify-center shrink-0">
+              <i data-lucide="book-marked" class="w-4 h-4 text-[#004b85]"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Active Wing</p>
+              <p class="mt-1.5 text-base font-extrabold text-slate-900 leading-snug">SENIOR WING &amp; Pre-Primary</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">2 linked libraries</p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-[#fff3ec] border border-[#f26311]/20 flex items-center justify-center shrink-0">
+              <i data-lucide="building-2" class="w-4 h-4 text-[#f26311]"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card bg-[#feebb9]/70 rounded-xl border border-amber-300 p-4 shadow-sm flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Displayed Copies</p>
+              <p id="bl-kpi-copies" class="mt-1.5 text-2xl font-extrabold text-amber-950 tabular-nums">16</p>
+              <p class="mt-0.5 text-[11px] text-amber-900/70">Across visible catalog rows</p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-white/80 border border-amber-200 flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-4 h-4 text-[#f26311]"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card bg-emerald-50/80 rounded-xl border border-emerald-200 p-4 shadow-sm flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">Displayed Catalog Value</p>
+              <p id="bl-kpi-value" class="mt-1.5 text-2xl font-extrabold text-emerald-700 tabular-nums">&#8377;737.00</p>
+              <p class="mt-0.5 text-[11px] text-emerald-700/80">Total purchase value (INR)</p>
+            </div>
+            <div class="w-9 h-9 rounded-lg bg-white border border-emerald-100 flex items-center justify-center shrink-0">
+              <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- Book List Table Card -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-w-0">
+          <div class="bg-[#004b85] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold tracking-wide">Library Book List</h2>
+            <span id="bl-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold">16 Entries</span>
+          </div>
+
+          <!-- Bulk Action Bar (hidden until checkboxes selected) -->
+          <div id="bl-bulk-bar" class="hidden no-print px-4 py-2.5 bg-[#fff3ec] border-b border-[#f26311]/25 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <span class="w-2 h-2 rounded-full bg-[#f26311]"></span>
+              <span id="bl-selected-count">0 book(s) selected</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openModal('bl-barcode-modal')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f26311] hover:bg-[#d95308] text-white text-xs font-semibold cursor-pointer"
+              >
+                <i data-lucide="barcode" class="w-3.5 h-3.5"></i>
+                <span>Generate Barcodes</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearBookSelection()"
+                class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Modern Filter & Action Toolbar -->
+          <div class="no-print p-4 border-b border-slate-100 bg-slate-50/70 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div class="md:col-span-5 relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="bl-search"
+                  type="search"
+                  oninput="resetBookPageAndRender()"
+                  placeholder="Search By ISBN, Title, Edition, Category, Accession No."
+                  class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#004b85]"
+                />
+              </div>
+              <div class="md:col-span-3">
+                <select
+                  id="bl-library-filter"
+                  onchange="resetBookPageAndRender()"
+                  class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:border-[#004b85]"
+                >
+                  <option value="All">All Libraries</option>
+                  <option value="SENIOR WING">SENIOR WING</option>
+                  <option value="Pre-Primary">Pre-Primary</option>
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <select
+                  id="bl-category-filter"
+                  onchange="resetBookPageAndRender()"
+                  class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:border-[#004b85]"
+                >
+                  <option value="All">All Categories</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-slate-200">
+                <button type="button" onclick="exportBookList('copy')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy</span>
+                </button>
+                <button type="button" onclick="exportBookList('csv')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>CSV</span>
+                </button>
+                <button type="button" onclick="exportBookList('excel')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer">
+                  <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                  <span>Excel</span>
+                </button>
+                <button type="button" onclick="exportBookList('pdf')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>PDF</span>
+                </button>
+                <button type="button" onclick="exportBookList('print')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Print</span>
+                </button>
+              </div>
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <span>Show</span>
+                <select
+                  id="bl-entries"
+                  onchange="resetBookPageAndRender()"
+                  class="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-700"
+                >
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="-1">All</option>
+                </select>
+                <span>entries</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Horizontally Scrollable Table with Sticky Header & Sticky Action Column -->
+          <div class="overflow-x-auto max-h-[600px] flex-1">
+            <table id="book-list-table" class="w-full text-left border-collapse min-w-[2150px]">
+              <thead class="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
+                <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="px-3 py-3 text-center w-10">
+                    <input id="bl-select-all" type="checkbox" onchange="toggleAllBooks(this)" class="w-4 h-4 accent-[#004b85] cursor-pointer" aria-label="Select all books" />
+                  </th>
+                  <th class="px-3 py-3 whitespace-nowrap">SR NO</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Class</th>
+                  <th class="px-3 py-3 whitespace-nowrap">ISBN</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Accession No.</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Title</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Library Name</th>
+                  <th class="px-3 py-3 whitespace-nowrap">E-Journal</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Edition</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Category</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Publication</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Authors</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Language</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Rack</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Cupboard</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Purchasing Date</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-right">Purchasing Price (Rs.)</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Vendor</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-center">Total Copies</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Book Type</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-center sticky-action-th">Action</th>
+                </tr>
+              </thead>
+              <tbody id="bl-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="px-4 py-3 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
+            <p id="bl-info" class="text-xs font-medium text-slate-500">Showing 1 to 16 of 16 entries (Total ERP catalog: 18,402)</p>
+            <div class="inline-flex items-center gap-1.5">
+              <button
+                id="bl-prev-btn"
+                type="button"
+                onclick="changeBookPage(-1)"
+                class="px-3 py-1 rounded border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Previous
+              </button>
+              <span id="bl-page-indicator" class="px-2.5 py-1 rounded bg-[#004b85] text-white text-xs font-bold tabular-nums">1</span>
+              <button
+                id="bl-next-btn"
+                type="button"
+                onclick="changeBookPage(1)"
+                class="px-3 py-1 rounded border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW 3: STAFF-BOOKS-RETURN-REPORT ==================== -->
       <div id="view-staff-return" class="hidden space-y-5">
-        <!-- Filter Card -->
         <section class="no-print bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-900">Filter Staff Return Report</h2>
-            <!-- Date Preset Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="applyDatePreset('today')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#004b85] hover:text-white text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer">Today</button>
               <button type="button" onclick="applyDatePreset('7d')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#004b85] hover:text-white text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer">Last 7 Days</button>
               <button type="button" onclick="applyDatePreset('month')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#004b85] hover:text-white text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer">This Month</button>
-              <button type="button" onclick="applyDatePreset('year')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#004b85] hover:text-white text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer">This Year</button>
+              <button type="button" onclick="applyDatePreset('all')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#004b85] hover:text-white text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer">All</button>
             </div>
           </div>
 
@@ -1019,12 +1139,10 @@
               <label for="sr-start-date" class="block text-xs font-semibold text-slate-700">Start Date</label>
               <input id="sr-start-date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:bg-white focus:border-[#004b85]" />
             </div>
-
             <div class="md:col-span-3 space-y-1">
               <label for="sr-end-date" class="block text-xs font-semibold text-slate-700">End Date</label>
               <input id="sr-end-date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:bg-white focus:border-[#004b85]" />
             </div>
-
             <div class="md:col-span-3 space-y-1">
               <label for="sr-fine-status" class="block text-xs font-semibold text-slate-700">Fine Status</label>
               <select id="sr-fine-status" onchange="renderStaffReturnTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:bg-white focus:border-[#004b85]">
@@ -1034,12 +1152,8 @@
                 <option value="Waived">Waived</option>
               </select>
             </div>
-
             <div class="md:col-span-3 flex items-center gap-2">
-              <button
-                type="submit"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#f26311] hover:bg-[#d95308] text-white text-sm font-semibold transition-colors cursor-pointer"
-              >
+              <button type="submit" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#f26311] hover:bg-[#d95308] text-white text-sm font-semibold transition-colors cursor-pointer">
                 <i data-lucide="search" class="w-4 h-4"></i>
                 <span>Search</span>
               </button>
@@ -1047,7 +1161,6 @@
           </form>
         </section>
 
-        <!-- Live Summary KPI Strip (4 compact cards) -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-[#f9fdff] rounded-xl border border-sky-200 p-4 shadow-sm flex items-center justify-between gap-3">
             <div>
@@ -1056,7 +1169,6 @@
             </div>
             <i data-lucide="book-check" class="w-5 h-5 text-[#004b85]"></i>
           </div>
-
           <div class="bg-[#feebb9]/80 rounded-xl border border-amber-300 p-4 shadow-sm flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-amber-950 uppercase tracking-wider">Total Fine (Rs.)</p>
@@ -1064,7 +1176,6 @@
             </div>
             <i data-lucide="indian-rupee" class="w-5 h-5 text-[#f26311]"></i>
           </div>
-
           <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Avg Days of Issue</p>
@@ -1072,7 +1183,6 @@
             </div>
             <i data-lucide="calendar-range" class="w-5 h-5 text-slate-600"></i>
           </div>
-
           <div class="bg-rose-50 rounded-xl border border-rose-200 p-4 shadow-sm flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Pending Fines</p>
@@ -1082,31 +1192,25 @@
           </div>
         </section>
 
-        <!-- 15-Column Report Table Card -->
         <section class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
           <div class="bg-[#004b85] text-white px-5 py-3 flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold tracking-wide">Staff-Book(s) Return Report</h3>
             <span id="sr-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold">0 Records</span>
           </div>
 
-          <!-- Export Toolbar -->
           <div class="no-print p-3.5 border-b border-slate-100 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-slate-200">
               <button type="button" onclick="exportStaffReport('copy')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy</span>
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
               </button>
               <button type="button" onclick="exportStaffReport('csv')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                <span>CSV</span>
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>CSV</span>
               </button>
-              <button type="button" onclick="exportStaffReport('excel')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
-                <span>Excel</span>
+              <button type="button" onclick="exportStaffReport('excel')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer">
+                <i data-lucide="sheet" class="w-3.5 h-3.5"></i><span>Excel</span>
               </button>
               <button type="button" onclick="exportStaffReport('print')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                <span>Print</span>
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Print</span>
               </button>
             </div>
 
@@ -1125,18 +1229,11 @@
 
               <div class="relative w-full sm:w-72">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="sr-search"
-                  type="search"
-                  oninput="renderStaffReturnTable()"
-                  placeholder="Search Staff, Book Title, Library..."
-                  class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]"
-                />
+                <input id="sr-search" type="search" oninput="renderStaffReturnTable()" placeholder="Search Staff, Book Title, Library..." class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-700 focus:outline-none focus:border-[#004b85]" />
               </div>
             </div>
           </div>
 
-          <!-- 15-Column Horizontally Scrollable Table -->
           <div class="overflow-x-auto flex-1">
             <table id="staff-return-table" class="w-full text-left border-collapse min-w-[1600px]">
               <thead>
@@ -1162,7 +1259,6 @@
             </table>
           </div>
 
-          <!-- Pagination Footer -->
           <div class="px-4 py-3 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
             <p id="sr-info" class="text-xs font-medium text-slate-500">Showing 0 to 0 of 0 entries</p>
             <div class="inline-flex items-center gap-1.5">
@@ -1174,7 +1270,6 @@
       </div>
     </main>
 
-    <!-- Footer -->
     <footer class="px-6 py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
       SchoolMitra Library Management System &bull; RD Public School, Betul
     </footer>
@@ -1281,7 +1376,6 @@
   <!-- Search Book Catalog Modal -->
   <div id="search-catalog-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
-      <!-- Header -->
       <div class="px-5 py-3.5 bg-[#004b85] text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <i data-lucide="search" class="w-4 h-4 text-[#f26311]"></i>
@@ -1292,31 +1386,21 @@
         </button>
       </div>
 
-      <!-- Search & Filter Toolbar -->
       <div class="p-4 border-b border-slate-200 bg-slate-50/70 space-y-3 shrink-0">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input
-            id="catalog-search-input"
-            type="search"
-            oninput="renderCatalogResults()"
-            placeholder="Search by Title, Author, ISBN, Accession No., or Shelf..."
-            class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-[#004b85]"
-          />
+          <input id="catalog-search-input" type="search" oninput="renderCatalogResults()" placeholder="Search by Title, Author, ISBN, Accession No., or Category..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-[#004b85]" />
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="catalog-filter-pills" class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-status="All" onclick="setCatalogFilter('All')" class="catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-[#004b85] text-white border border-[#004b85] cursor-pointer">All</button>
             <button type="button" data-status="Available" onclick="setCatalogFilter('Available')" class="catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer">Available</button>
             <button type="button" data-status="Issued" onclick="setCatalogFilter('Issued')" class="catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer">Issued</button>
-            <button type="button" data-status="Overdue" onclick="setCatalogFilter('Overdue')" class="catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer">Overdue</button>
           </div>
           <span id="catalog-count-label" class="text-xs font-semibold text-slate-500">0 Books Found</span>
         </div>
       </div>
 
-      <!-- Scrollable Results Table -->
       <div class="flex-1 overflow-auto">
         <table class="w-full text-left border-collapse min-w-[680px]">
           <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
@@ -1324,15 +1408,165 @@
               <th class="px-4 py-2.5 whitespace-nowrap">Book Title</th>
               <th class="px-4 py-2.5 whitespace-nowrap">Author</th>
               <th class="px-4 py-2.5 whitespace-nowrap">ISBN / Accession No.</th>
-              <th class="px-4 py-2.5 whitespace-nowrap">Category</th>
-              <th class="px-4 py-2.5 whitespace-nowrap">Shelf / Rack</th>
-              <th class="px-4 py-2.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-2.5 whitespace-nowrap">Library</th>
+              <th class="px-4 py-2.5 whitespace-nowrap">Copies</th>
               <th class="px-4 py-2.5 whitespace-nowrap text-right">Action</th>
             </tr>
           </thead>
           <tbody id="catalog-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- BOOK LIST: View Book Details / Library Wise Books Modal -->
+  <div id="bl-view-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#004b85] text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Library Wise Books</h3>
+        <button type="button" onclick="closeModal('bl-view-modal')" class="p-1 rounded hover:bg-white/15 cursor-pointer" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="bl-view-body" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- BOOK LIST: Add Stock Modal -->
+  <div id="bl-add-stock-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-700 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Add Stock</h3>
+        <button type="button" onclick="closeModal('bl-add-stock-modal')" class="p-1 rounded hover:bg-white/15 cursor-pointer" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitAddStock(event)" class="p-5 space-y-3.5">
+        <p id="bl-add-stock-title" class="text-xs font-semibold text-[#004b85] bg-sky-50 border border-sky-100 px-3 py-2 rounded-lg"></p>
+        <div class="space-y-1">
+          <label for="bl-add-lib" class="block text-xs font-semibold text-slate-700">Select Library Name <span class="text-rose-600">*</span></label>
+          <select id="bl-add-lib" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            <option value="SENIOR WING">SENIOR WING</option>
+            <option value="Pre-Primary">Pre-Primary</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="bl-add-copies" class="block text-xs font-semibold text-slate-700">Number of Copies to Add <span class="text-rose-600">*</span></label>
+          <input id="bl-add-copies" type="number" min="1" value="1" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('bl-add-stock-modal')" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Add Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOOK LIST: Edit Stock Modal -->
+  <div id="bl-edit-stock-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-amber-600 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Edit Stock</h3>
+        <button type="button" onclick="closeModal('bl-edit-stock-modal')" class="p-1 rounded hover:bg-white/15 cursor-pointer" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditStock(event)" class="p-5 space-y-3.5">
+        <p id="bl-edit-stock-title" class="text-xs font-semibold text-[#004b85] bg-sky-50 border border-sky-100 px-3 py-2 rounded-lg"></p>
+        <div class="space-y-1">
+          <label for="bl-edit-lib" class="block text-xs font-semibold text-slate-700">Select Library Name <span class="text-rose-600">*</span></label>
+          <select id="bl-edit-lib" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            <option value="SENIOR WING">SENIOR WING</option>
+            <option value="Pre-Primary">Pre-Primary</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="bl-edit-copies" class="block text-xs font-semibold text-slate-700">Total Number of Copies <span class="text-rose-600">*</span></label>
+          <input id="bl-edit-copies" type="number" min="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('bl-edit-stock-modal')" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOOK LIST: Edit Book Modal -->
+  <div id="bl-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#004b85] text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Edit Book</h3>
+        <button type="button" onclick="closeModal('bl-edit-modal')" class="p-1 rounded hover:bg-white/15 cursor-pointer" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditBook(event)" class="p-5 space-y-3.5">
+        <div class="space-y-1">
+          <label for="bl-edit-title" class="block text-xs font-semibold text-slate-700">Title</label>
+          <input id="bl-edit-title" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="bl-edit-edition" class="block text-xs font-semibold text-slate-700">Edition</label>
+            <input id="bl-edit-edition" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div class="space-y-1">
+            <label for="bl-edit-category" class="block text-xs font-semibold text-slate-700">Category</label>
+            <input id="bl-edit-category" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="bl-edit-language" class="block text-xs font-semibold text-slate-700">Language</label>
+            <input id="bl-edit-language" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div class="space-y-1">
+            <label for="bl-edit-rack" class="block text-xs font-semibold text-slate-700">Rack</label>
+            <input id="bl-edit-rack" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('bl-edit-modal')" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#004b85] hover:bg-[#003866] text-white text-xs font-semibold cursor-pointer">Update Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOOK LIST: Generate Barcode Modal -->
+  <div id="bl-barcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#f26311] text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="barcode" class="w-4 h-4"></i>
+          <span>Generate Barcodes</span>
+        </h3>
+        <button type="button" onclick="closeModal('bl-barcode-modal')" class="p-1 rounded hover:bg-white/15 cursor-pointer" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitGenerateBarcode(event)" class="p-5 space-y-3.5">
+        <p id="bl-barcode-info" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg"></p>
+        <div class="space-y-1">
+          <label for="bl-barcode-count" class="block text-xs font-semibold text-slate-700">Count (labels per book)</label>
+          <input id="bl-barcode-count" type="number" min="1" value="1" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div class="space-y-1">
+          <label for="bl-barcode-type" class="block text-xs font-semibold text-slate-700">Barcode Type</label>
+          <select id="bl-barcode-type" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+            <option value="isbn">ISBN</option>
+            <option value="asn">Accession Number</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('bl-barcode-modal')" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#f26311] hover:bg-[#d95308] text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="barcode" class="w-3.5 h-3.5"></i>
+            <span>Generate BarCode</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1350,7 +1584,9 @@
     (function () {
       'use strict';
 
-      var baseKpis = {
+      var ERP_TOTAL_CATALOG = 18402;
+
+      var kpis = {
         todayFine: 0,
         periodical: 0,
         newAdded: 0,
@@ -1364,24 +1600,40 @@
         totalCopies: 19529,
       };
 
-      var kpis = Object.assign({}, baseKpis);
-
       var state = {
         issueRows: [],
         dueRows: [],
         staffReturnRows: [],
         catalogFilter: 'All',
-        catalogBooks: [
-          { title: 'Concepts of Physics (Vol. 1)', author: 'H.C. Verma', isbn: '978-81-7709-187-8', accession: 'ACC-10421', category: 'Physics', shelf: 'Rack A-2', status: 'Available' },
-          { title: 'Concepts of Physics (Vol. 2)', author: 'H.C. Verma', isbn: '978-81-7709-232-5', accession: 'ACC-10422', category: 'Physics', shelf: 'Rack A-2', status: 'Issued' },
-          { title: 'Mathematics for Class 10', author: 'R.D. Sharma', isbn: '978-93-8900-101-2', accession: 'ACC-11204', category: 'Mathematics', shelf: 'Rack B-1', status: 'Available' },
-          { title: 'Wings of Fire', author: 'A.P.J. Abdul Kalam', isbn: '978-81-7371-146-6', accession: 'ACC-08915', category: 'Biography', shelf: 'Rack C-4', status: 'Available' },
-          { title: 'Pedagogy of Mathematics', author: 'R.S. Aggarwal', isbn: '978-81-2190-554-1', accession: 'ACC-12088', category: 'Reference', shelf: 'Rack D-3', status: 'Overdue' },
-          { title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '978-05-5338-016-3', accession: 'ACC-07652', category: 'Science', shelf: 'Rack A-4', status: 'Issued' },
-          { title: 'English Grammar & Composition', author: 'Wren & Martin', isbn: '978-93-5253-014-4', accession: 'ACC-09830', category: 'Language', shelf: 'Rack E-1', status: 'Available' },
-          { title: 'Indian Polity', author: 'M. Laxmikanth', isbn: '978-93-8953-847-2', accession: 'ACC-13109', category: 'Social Science', shelf: 'Rack F-2', status: 'Overdue' },
-          { title: 'Introduction to Algorithms', author: 'Cormen et al.', isbn: '978-02-6203-384-8', accession: 'ACC-14201', category: 'Computer Science', shelf: 'Rack G-1', status: 'Available' },
-          { title: 'Organic Chemistry', author: 'Morrison & Boyd', isbn: '978-81-3170-481-3', accession: 'ACC-11567', category: 'Chemistry', shelf: 'Rack A-3', status: 'Available' },
+        bookPage: 1,
+        selectedAccessionSet: {},
+        activeBookAccession: null,
+        bookListRows: [
+          { srNo: 92, cls: 'Not Set', isbn: '7460785671423', accessionNo: '1', title: 'Drawing & Colouring', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 20.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 93, cls: 'Not Set', isbn: '4230202546703', accessionNo: '2', title: 'Enjoy With Paper Folding', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 35.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 94, cls: 'Not Set', isbn: '9527294679696', accessionNo: '3', title: 'Enjoy With Paper Folding', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 21.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 1, cls: 'Not Set', isbn: '0', accessionNo: '4', title: 'Radiant Fun With Colours', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 25.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 2, cls: 'Not Set', isbn: '2554146129398', accessionNo: '5', title: 'Exploring Art & Activity', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 26.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 3, cls: 'Not Set', isbn: '3590447621126', accessionNo: '6', title: 'Magic With Colours', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 45.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 34, cls: 'Not Set', isbn: '0410081473186', accessionNo: '7', title: 'Creative Spark', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Richa Saxena', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 45.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 95, cls: 'Not Set', isbn: '0430792486315', accessionNo: '8', title: 'Creative Spark', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 40.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 96, cls: 'Not Set', isbn: '0', accessionNo: '9', title: 'Together With Art', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Nirupama Shrivastava', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 20.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 97, cls: 'Not Set', isbn: '6094109815298', accessionNo: '10', title: 'Art & Craft', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Bhawna & Neha', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 56.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 4, cls: 'Not Set', isbn: '0', accessionNo: '11', title: 'Rainbow Draw N Colour Book', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 42.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 35, cls: 'Not Set', isbn: '2907200288030', accessionNo: '13', title: 'All Set For School', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 40.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 98, cls: 'Not Set', isbn: '0', accessionNo: '14', title: 'Stick N Draw', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 128.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 99, cls: 'Not Set', isbn: '8560337648385', accessionNo: '15', title: 'Colour And Create', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Shalini Agarwal', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 56.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 36, cls: 'Not Set', isbn: '0', accessionNo: '16', title: 'Radiant Origami', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 50.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 37, cls: 'Not Set', isbn: '2492828159676', accessionNo: '17', title: 'Jumbo Activity Book', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 30.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 120, cls: 'Not Set', isbn: '2796064162943', accessionNo: '18', title: 'Drawing & Colouring', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 120.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 121, cls: 'Not Set', isbn: '9568419574711', accessionNo: '19', title: 'Enjoy With Paper Folding', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 50.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 122, cls: 'Not Set', isbn: '6455441684767', accessionNo: '20', title: 'Enjoy With Paper Folding', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 50.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 5, cls: 'Not Set', isbn: '6561818685640', accessionNo: '21', title: 'Magic With Colours', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 50.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 6, cls: 'Not Set', isbn: '2231492456488', accessionNo: '22', title: 'Art Cradle', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 40.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 100, cls: 'Not Set', isbn: '0', accessionNo: '24', title: 'Rainbow Colour Book', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 60.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 38, cls: 'Not Set', isbn: '2581558066254', accessionNo: '25', title: 'Exploring Art & Activity', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 30.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 39, cls: 'Not Set', isbn: '1007123067650', accessionNo: '26', title: 'Creative Spark', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '', category: 'Art N Craft', publication: '', authors: 'Richa Saxena', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 20.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
+          { srNo: 123, cls: 'Not Set', isbn: '0', accessionNo: '27', title: 'Rainbow Draw N Colour Book', libraryName: 'SENIOR WING', eJournal: 'Not Set', edition: '0', category: 'Art N Craft', publication: '0', authors: 'Unknown', language: '', rack: '', cupboard: 'Not Set', purchasingDate: '03/01/2015', purchasingPrice: 40.00, vendor: '', totalCopies: 1, bookType: 'issueBook' },
         ],
       };
 
@@ -1443,6 +1695,13 @@
         if (event) event.preventDefault();
         var modal = document.getElementById(id);
         if (!modal) return;
+        if (id === 'bl-barcode-modal') {
+          var selectedCount = Object.keys(state.selectedAccessionSet).length;
+          var info = document.getElementById('bl-barcode-info');
+          info.textContent = selectedCount > 0
+            ? 'Generating barcode labels for ' + selectedCount + ' selected book(s).'
+            : 'No books selected. Labels will be generated for the current filtered list.';
+        }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         refreshIcons();
@@ -1455,141 +1714,44 @@
         modal.classList.remove('flex');
       };
 
-      window.openSearchCatalogModal = function () {
-        var input = document.getElementById('catalog-search-input');
-        if (input) input.value = '';
-        state.catalogFilter = 'All';
-        updateCatalogPillStyles();
-        window.renderCatalogResults();
-        window.openModal('search-catalog-modal');
-        setTimeout(function () {
-          if (input) input.focus();
-        }, 60);
+      window.openBarcodeModalFromNav = function (event) {
+        if (event) event.preventDefault();
+        window.openModal('bl-barcode-modal');
       };
 
-      function updateCatalogPillStyles() {
-        var pills = document.querySelectorAll('.catalog-pill');
-        pills.forEach(function (btn) {
-          var isMatch = btn.getAttribute('data-status') === state.catalogFilter;
-          btn.className = isMatch
-            ? 'catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-[#004b85] text-white border border-[#004b85] cursor-pointer'
-            : 'catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer';
-        });
-      }
-
-      window.setCatalogFilter = function (status) {
-        state.catalogFilter = status;
-        updateCatalogPillStyles();
-        window.renderCatalogResults();
-      };
-
-      window.quickIssueFromCatalog = function (bookTitle) {
-        window.closeModal('search-catalog-modal');
-        var qiBook = document.getElementById('qi-book');
-        if (qiBook) qiBook.value = bookTitle;
-        window.openModal('quick-issue-modal');
-        var qiName = document.getElementById('qi-name');
-        setTimeout(function () {
-          if (qiName) qiName.focus();
-        }, 60);
-      };
-
-      window.renderCatalogResults = function () {
-        var tbody = document.getElementById('catalog-tbody');
-        var countLabel = document.getElementById('catalog-count-label');
-        var query = (document.getElementById('catalog-search-input').value || '').trim().toLowerCase();
-
-        var filtered = state.catalogBooks.filter(function (book) {
-          var matchStatus = state.catalogFilter === 'All' || book.status === state.catalogFilter;
-          var matchQuery = !query || (
-            book.title.toLowerCase().indexOf(query) !== -1 ||
-            book.author.toLowerCase().indexOf(query) !== -1 ||
-            book.isbn.toLowerCase().indexOf(query) !== -1 ||
-            book.accession.toLowerCase().indexOf(query) !== -1 ||
-            book.shelf.toLowerCase().indexOf(query) !== -1 ||
-            book.category.toLowerCase().indexOf(query) !== -1
-          );
-          return matchStatus && matchQuery;
-        });
-
-        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
-        countLabel.textContent = filtered.length + (filtered.length === 1 ? ' Book Found' : ' Books Found');
-
-        if (filtered.length === 0) {
-          tbody.appendChild(createEmptyRow(7, 'No matching books found', 'Try adjusting your search keywords or status filter.'));
-          refreshIcons();
-          return;
-        }
-
-        filtered.forEach(function (book) {
-          var tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-
-          tr.appendChild(createCell(book.title, 'font-semibold text-[#004b85]'));
-          tr.appendChild(createCell(book.author, 'text-slate-700'));
-          tr.appendChild(createCell(book.isbn + ' / ' + book.accession, 'font-mono text-xs text-slate-600'));
-          tr.appendChild(createCell(book.category, 'text-slate-600'));
-          tr.appendChild(createCell(book.shelf, 'font-medium text-slate-700'));
-
-          // Color-coded Availability Status badge
-          var statusTd = document.createElement('td');
-          statusTd.className = 'px-4 py-2.5 whitespace-nowrap';
-          var badge = document.createElement('span');
-          var badgeCls = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ';
-          if (book.status === 'Available') badgeCls += 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-          else if (book.status === 'Issued') badgeCls += 'bg-sky-50 text-[#004b85] border border-sky-200';
-          else badgeCls += 'bg-rose-50 text-rose-700 border border-rose-200';
-          badge.className = badgeCls;
-          badge.textContent = book.status;
-          statusTd.appendChild(badge);
-          tr.appendChild(statusTd);
-
-          // Action cell
-          var actionTd = document.createElement('td');
-          actionTd.className = 'px-4 py-2.5 whitespace-nowrap text-right';
-          if (book.status === 'Available') {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#004b85] hover:bg-[#003866] text-white text-xs font-semibold cursor-pointer';
-            btn.textContent = 'Quick Issue';
-            btn.onclick = function () {
-              window.quickIssueFromCatalog(book.title);
-            };
-            actionTd.appendChild(btn);
-          } else {
-            var span = document.createElement('span');
-            span.className = 'text-[11px] text-slate-400 italic';
-            span.textContent = 'Unavailable';
-            actionTd.appendChild(span);
-          }
-          tr.appendChild(actionTd);
-
-          tbody.appendChild(tr);
-        });
-        refreshIcons();
-      };
-
+      /* ==================== VIEW SWITCHER ==================== */
       window.switchView = function (view, event) {
         if (event) event.preventDefault();
         var dash = document.getElementById('view-dashboard');
+        var bl = document.getElementById('view-book-list');
         var sr = document.getElementById('view-staff-return');
         var title = document.getElementById('page-title');
         var navDash = document.getElementById('nav-dashboard');
+        var navBl = document.getElementById('nav-book-list');
         var navSr = document.getElementById('nav-staff-report');
 
-        if (view === 'staff-return') {
-          dash.classList.add('hidden');
+        dash.classList.add('hidden');
+        bl.classList.add('hidden');
+        sr.classList.add('hidden');
+        navDash.classList.remove('active');
+        navBl.classList.remove('active');
+        navSr.classList.remove('active');
+
+        if (view === 'book-list') {
+          bl.classList.remove('hidden');
+          title.textContent = 'BOOK-LIST';
+          navBl.classList.add('active');
+          document.getElementById('menu-books').classList.add('open');
+          window.renderBookListTable();
+        } else if (view === 'staff-return') {
           sr.classList.remove('hidden');
           title.textContent = 'STAFF-BOOKS-RETURN-REPORT';
-          navDash.classList.remove('active');
           navSr.classList.add('active');
           document.getElementById('menu-reports').classList.add('open');
           window.renderStaffReturnTable();
         } else {
-          sr.classList.add('hidden');
           dash.classList.remove('hidden');
           title.textContent = 'DASHBOARD';
-          navSr.classList.remove('active');
           navDash.classList.add('active');
         }
 
@@ -1599,18 +1761,19 @@
         refreshIcons();
       };
 
+      /* ==================== DASHBOARD KPIs & CHARTS ==================== */
       function updateKpiDOM() {
         document.getElementById('kpi-today-fine').textContent = String(kpis.todayFine);
         document.getElementById('kpi-periodical').textContent = String(kpis.periodical);
         document.getElementById('kpi-new-added').textContent = String(kpis.newAdded);
         document.getElementById('kpi-today-return').textContent = String(kpis.todayReturn);
         document.getElementById('kpi-today-issue').textContent = String(kpis.todayIssue);
-        document.getElementById('kpi-total-overdue').textContent = String(kpis.totalOverdue);
-        document.getElementById('kpi-total-due').textContent = String(kpis.totalDue);
-        document.getElementById('kpi-total-circulation').textContent = String(kpis.totalCirculation);
-        document.getElementById('kpi-total-discarded').textContent = String(kpis.totalDiscarded);
-        document.getElementById('kpi-total-available').textContent = String(kpis.totalAvailable);
-        document.getElementById('kpi-total-copies').textContent = String(kpis.totalCopies);
+        document.getElementById('kpi-total-overdue').textContent = kpis.totalOverdue.toLocaleString();
+        document.getElementById('kpi-total-due').textContent = kpis.totalDue.toLocaleString();
+        document.getElementById('kpi-total-circulation').textContent = kpis.totalCirculation.toLocaleString();
+        document.getElementById('kpi-total-discarded').textContent = kpis.totalDiscarded.toLocaleString();
+        document.getElementById('kpi-total-available').textContent = kpis.totalAvailable.toLocaleString();
+        document.getElementById('kpi-total-copies').textContent = kpis.totalCopies.toLocaleString();
 
         var total = kpis.totalCopies || 1;
         var pAvail = ((kpis.totalAvailable / total) * 100).toFixed(1);
@@ -1620,17 +1783,15 @@
         document.getElementById('bar-available').style.width = pAvail + '%';
         document.getElementById('bar-circulation').style.width = pCirc + '%';
         document.getElementById('bar-overdue').style.width = pOver + '%';
-
         document.getElementById('legend-available').textContent = kpis.totalAvailable.toLocaleString() + ' (' + pAvail + '%)';
         document.getElementById('legend-circulation').textContent = kpis.totalCirculation.toLocaleString() + ' (' + pCirc + '%)';
         document.getElementById('legend-overdue').textContent = kpis.totalOverdue.toLocaleString() + ' (' + pOver + '%)';
         document.getElementById('health-total-label').textContent = 'Total Collection: ' + total.toLocaleString() + ' copies';
 
-        // Derived Analytical KPIs
         var reserveGap = Math.max(0, kpis.totalCopies - kpis.totalAvailable - kpis.totalCirculation - kpis.totalDiscarded);
         var overdueRate = kpis.totalCirculation > 0 ? ((kpis.totalOverdue / kpis.totalCirculation) * 100).toFixed(1) : '0.0';
-        var availRate = total > 0 ? ((kpis.totalAvailable / total) * 100).toFixed(1) : '0.0';
-        var circRate = total > 0 ? ((kpis.totalCirculation / total) * 100).toFixed(2) : '0.00';
+        var availRate = ((kpis.totalAvailable / total) * 100).toFixed(1);
+        var circRate = ((kpis.totalCirculation / total) * 100).toFixed(2);
 
         document.getElementById('kpi-overdue-rate').textContent = overdueRate + '%';
         document.getElementById('kpi-overdue-sub').textContent = kpis.totalOverdue.toLocaleString() + ' of ' + kpis.totalCirculation.toLocaleString() + ' in circulation';
@@ -1638,7 +1799,7 @@
         document.getElementById('kpi-availability-sub').textContent = kpis.totalAvailable.toLocaleString() + ' of ' + kpis.totalCopies.toLocaleString() + ' total copies';
         document.getElementById('kpi-circulation-rate').textContent = circRate + '%';
         document.getElementById('kpi-circulation-sub').textContent = kpis.totalCirculation.toLocaleString() + ' of ' + kpis.totalCopies.toLocaleString() + ' total copies';
-        document.getElementById('kpi-reserve-gap').textContent = reserveGap.toLocaleString();
+        document.getElementById('kpi-reserve-gap').textContent = reserveGap.toLocaleString() + ' copies';
         document.getElementById('kpi-reserve-sub').textContent = kpis.totalCopies.toLocaleString() + ' − ' + kpis.totalAvailable.toLocaleString() + ' − ' + kpis.totalCirculation.toLocaleString() + ' copies';
 
         updateCharts(reserveGap);
@@ -1646,16 +1807,10 @@
 
       function updateCharts(reserveGap) {
         if (!window.Chart) return;
-
-        var activeNonOverdue = Math.max(0, kpis.totalCirculation - kpis.totalOverdue - kpis.totalDue);
+        var activeOnTime = Math.max(0, kpis.totalCirculation - kpis.totalOverdue - kpis.totalDue);
 
         if (inventoryChart) {
-          inventoryChart.data.datasets[0].data = [
-            kpis.totalAvailable,
-            kpis.totalCirculation,
-            kpis.totalDiscarded,
-            reserveGap
-          ];
+          inventoryChart.data.datasets[0].data = [kpis.totalAvailable, kpis.totalCirculation, kpis.totalDiscarded, reserveGap];
           inventoryChart.update();
         } else {
           var invCtx = document.getElementById('chart-inventory');
@@ -1677,10 +1832,7 @@
                 maintainAspectRatio: false,
                 cutout: '62%',
                 plugins: {
-                  legend: {
-                    position: 'bottom',
-                    labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, padding: 12 }
-                  }
+                  legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, padding: 12 } }
                 }
               }
             });
@@ -1688,7 +1840,7 @@
         }
 
         if (circulationChart) {
-          circulationChart.data.datasets[0].data = [kpis.totalOverdue, kpis.totalDue, activeNonOverdue];
+          circulationChart.data.datasets[0].data = [kpis.totalOverdue, kpis.totalDue, activeOnTime];
           circulationChart.update();
         } else {
           var circCtx = document.getElementById('chart-circulation');
@@ -1699,7 +1851,7 @@
                 labels: ['Overdue Books', 'Due Today', 'Active (On Time)'],
                 datasets: [{
                   label: 'Books',
-                  data: [kpis.totalOverdue, kpis.totalDue, activeNonOverdue],
+                  data: [kpis.totalOverdue, kpis.totalDue, activeOnTime],
                   backgroundColor: ['#e11d48', '#f59e0b', '#004b85'],
                   borderRadius: 6,
                   barThickness: 22
@@ -1709,27 +1861,11 @@
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: {
-                  padding: {
-                    left: 10
-                  }
-                },
-                plugins: {
-                  legend: { display: false }
-                },
+                layout: { padding: { left: 12, right: 8 } },
+                plugins: { legend: { display: false } },
                 scales: {
-                  x: {
-                    beginAtZero: true,
-                    grid: { color: '#e2e8f0' },
-                    ticks: { font: { size: 11, family: 'Inter' } }
-                  },
-                  y: {
-                    grid: { display: false },
-                    ticks: {
-                      autoSkip: false,
-                      font: { size: 11, family: 'Inter', weight: '600' }
-                    }
-                  }
+                  x: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { font: { size: 11, family: 'Inter' } } },
+                  y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11, family: 'Inter', weight: '600' } } }
                 }
               }
             });
@@ -1770,21 +1906,11 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                  legend: {
-                    position: 'bottom',
-                    labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, padding: 12 }
-                  }
+                  legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, padding: 12 } }
                 },
                 scales: {
-                  x: {
-                    grid: { display: false },
-                    ticks: { font: { size: 11, family: 'Inter' } }
-                  },
-                  y: {
-                    beginAtZero: true,
-                    grid: { color: '#e2e8f0' },
-                    ticks: { font: { size: 11, family: 'Inter' } }
-                  }
+                  x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter' } } },
+                  y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { font: { size: 11, family: 'Inter' } } }
                 }
               }
             });
@@ -1792,10 +1918,26 @@
         }
       }
 
+      /* ==================== HELPERS ==================== */
       function createCell(text, className) {
         var td = document.createElement('td');
         td.className = 'px-3.5 py-2.5 whitespace-nowrap ' + (className || 'text-slate-700');
         td.textContent = text;
+        return td;
+      }
+
+      function createMutedValueCell(val) {
+        var td = document.createElement('td');
+        td.className = 'px-3 py-2.5 whitespace-nowrap';
+        if (!val || val === 'Not Set') {
+          var span = document.createElement('span');
+          span.className = 'text-slate-400 italic text-xs';
+          span.textContent = val === 'Not Set' ? 'Not Set' : '—';
+          td.appendChild(span);
+        } else {
+          td.className += ' text-slate-700';
+          td.textContent = String(val);
+        }
         return td;
       }
 
@@ -1819,25 +1961,20 @@
         var td = document.createElement('td');
         td.colSpan = colSpan;
         td.className = 'px-6 py-10 text-center';
-
         var box = document.createElement('div');
         box.className = 'flex flex-col items-center justify-center';
-
         var iconWrap = document.createElement('div');
         iconWrap.className = 'w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center mb-2.5';
         var icon = document.createElement('i');
         icon.setAttribute('data-lucide', 'inbox');
         icon.className = 'w-5 h-5 text-slate-400';
         iconWrap.appendChild(icon);
-
         var p1 = document.createElement('p');
         p1.className = 'text-sm font-semibold text-slate-700';
         p1.textContent = title;
-
         var p2 = document.createElement('p');
         p2.className = 'text-xs text-slate-400 mt-0.5';
         p2.textContent = subtitle;
-
         box.appendChild(iconWrap);
         box.appendChild(p1);
         box.appendChild(p2);
@@ -1846,6 +1983,199 @@
         return tr;
       }
 
+      function openPrintableReport(reportTitle, headers, rowsData) {
+        var printWin = window.open('', '_blank', 'width=1100,height=720');
+        if (!printWin) {
+          window.showToast('Popup blocked. Please allow popups to export PDF.');
+          return;
+        }
+        var doc = printWin.document;
+        doc.open();
+        doc.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>' + reportTitle + '</title></head><body></body></html>');
+        doc.close();
+
+        var style = doc.createElement('style');
+        style.textContent =
+          '@page { size: A4 landscape; margin: 12mm; }' +
+          'body { font-family: Inter, system-ui, -apple-system, sans-serif; color: #1e293b; margin: 0; }' +
+          '.header { border-bottom: 3px solid #004b85; padding-bottom: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }' +
+          '.school { font-size: 16px; font-weight: 800; color: #004b85; margin: 0; }' +
+          '.subtitle { font-size: 11px; color: #475569; margin: 2px 0 0; }' +
+          '.meta { text-align: right; font-size: 10px; color: #475569; }' +
+          '.title { font-size: 13px; font-weight: 700; color: #f26311; margin: 0 0 8px; }' +
+          'table { width: 100%; border-collapse: collapse; font-size: 9.5px; }' +
+          'th { background: #004b85; color: #ffffff; text-align: left; padding: 6px 7px; border: 1px solid #004b85; text-transform: uppercase; }' +
+          'td { padding: 5px 7px; border: 1px solid #cbd5e1; }' +
+          'tr:nth-child(even) td { background: #f8fafc; }' +
+          '.footer { margin-top: 12px; font-size: 9px; color: #64748b; text-align: center; }';
+        doc.head.appendChild(style);
+
+        var header = doc.createElement('div');
+        header.className = 'header';
+        var left = doc.createElement('div');
+        var h1 = doc.createElement('h1');
+        h1.className = 'school';
+        h1.textContent = 'RD Public School, Betul';
+        var sub = doc.createElement('p');
+        sub.className = 'subtitle';
+        sub.textContent = 'SchoolMitra Library Management System';
+        left.appendChild(h1);
+        left.appendChild(sub);
+
+        var right = doc.createElement('div');
+        right.className = 'meta';
+        var d1 = doc.createElement('div');
+        d1.textContent = 'Date: SUN, 20 DEC 2026';
+        var d2 = doc.createElement('div');
+        d2.textContent = 'Total Records: ' + rowsData.length;
+        right.appendChild(d1);
+        right.appendChild(d2);
+        header.appendChild(left);
+        header.appendChild(right);
+        doc.body.appendChild(header);
+
+        var tHeading = doc.createElement('h2');
+        tHeading.className = 'title';
+        tHeading.textContent = reportTitle;
+        doc.body.appendChild(tHeading);
+
+        var table = doc.createElement('table');
+        var thead = doc.createElement('thead');
+        var hr = doc.createElement('tr');
+        headers.forEach(function (h) {
+          var th = doc.createElement('th');
+          th.textContent = h;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        var tbody = doc.createElement('tbody');
+        rowsData.forEach(function (cols) {
+          var tr = doc.createElement('tr');
+          cols.forEach(function (v) {
+            var td = doc.createElement('td');
+            td.textContent = String(v);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        doc.body.appendChild(table);
+
+        var footer = doc.createElement('div');
+        footer.className = 'footer';
+        footer.textContent = 'Generated from SchoolMitra Library Admin Portal';
+        doc.body.appendChild(footer);
+
+        printWin.focus();
+        setTimeout(function () { printWin.print(); }, 200);
+        window.showToast('Opened printable PDF view for ' + reportTitle);
+      }
+
+      function downloadCsv(filename, lines) {
+        var csv = lines.map(function (c) {
+          return c.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* ==================== SEARCH CATALOG MODAL ==================== */
+      window.openSearchCatalogModal = function () {
+        var input = document.getElementById('catalog-search-input');
+        if (input) input.value = '';
+        state.catalogFilter = 'All';
+        updateCatalogPillStyles();
+        window.renderCatalogResults();
+        window.openModal('search-catalog-modal');
+        setTimeout(function () { if (input) input.focus(); }, 60);
+      };
+
+      function updateCatalogPillStyles() {
+        var pills = document.querySelectorAll('.catalog-pill');
+        pills.forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-status') === state.catalogFilter;
+          btn.className = isMatch
+            ? 'catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-[#004b85] text-white border border-[#004b85] cursor-pointer'
+            : 'catalog-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+        });
+      }
+
+      window.setCatalogFilter = function (status) {
+        state.catalogFilter = status;
+        updateCatalogPillStyles();
+        window.renderCatalogResults();
+      };
+
+      window.quickIssueFromCatalog = function (bookTitle) {
+        window.closeModal('search-catalog-modal');
+        var qiBook = document.getElementById('qi-book');
+        if (qiBook) qiBook.value = bookTitle;
+        window.openModal('quick-issue-modal');
+        setTimeout(function () {
+          var qiName = document.getElementById('qi-name');
+          if (qiName) qiName.focus();
+        }, 60);
+      };
+
+      window.renderCatalogResults = function () {
+        var tbody = document.getElementById('catalog-tbody');
+        var countLabel = document.getElementById('catalog-count-label');
+        var q = (document.getElementById('catalog-search-input').value || '').trim().toLowerCase();
+
+        var filtered = state.bookListRows.filter(function (b) {
+          var status = b.totalCopies > 0 ? 'Available' : 'Issued';
+          var matchStatus = state.catalogFilter === 'All' || status === state.catalogFilter;
+          var matchQ = !q ||
+            b.title.toLowerCase().indexOf(q) !== -1 ||
+            b.authors.toLowerCase().indexOf(q) !== -1 ||
+            b.isbn.toLowerCase().indexOf(q) !== -1 ||
+            b.accessionNo.toLowerCase().indexOf(q) !== -1 ||
+            b.category.toLowerCase().indexOf(q) !== -1;
+          return matchStatus && matchQ;
+        });
+
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        countLabel.textContent = filtered.length + (filtered.length === 1 ? ' Book Found' : ' Books Found');
+
+        if (filtered.length === 0) {
+          tbody.appendChild(createEmptyRow(6, 'No matching books found', 'Try adjusting your search keywords or filter.'));
+          refreshIcons();
+          return;
+        }
+
+        filtered.forEach(function (b) {
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.appendChild(createCell(b.title, 'font-semibold text-[#004b85]'));
+          tr.appendChild(createCell(b.authors));
+          tr.appendChild(createCell(b.isbn + ' / #' + b.accessionNo, 'font-mono text-xs text-slate-600'));
+          tr.appendChild(createCell(b.libraryName, 'text-xs font-medium'));
+          tr.appendChild(createCell(String(b.totalCopies), 'tabular-nums font-semibold'));
+
+          var actionTd = document.createElement('td');
+          actionTd.className = 'px-4 py-2.5 whitespace-nowrap text-right';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#004b85] hover:bg-[#003866] text-white text-xs font-semibold cursor-pointer';
+          btn.textContent = 'Quick Issue';
+          btn.onclick = function () { window.quickIssueFromCatalog(b.title); };
+          actionTd.appendChild(btn);
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+        refreshIcons();
+      };
+
+      /* ==================== DASHBOARD TABLES ==================== */
       window.renderDashboardTable = function (key) {
         var isIssue = key === 'issue';
         var tbody = document.getElementById(isIssue ? 'issue-tbody' : 'due-tbody');
@@ -1856,9 +2186,7 @@
         var rows = isIssue ? state.issueRows : state.dueRows;
 
         var filtered = rows.filter(function (row) {
-          return Object.values(row).some(function (v) {
-            return String(v).toLowerCase().indexOf(searchVal) !== -1;
-          });
+          return Object.values(row).some(function (v) { return String(v).toLowerCase().indexOf(searchVal) !== -1; });
         });
 
         while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
@@ -1881,15 +2209,433 @@
           tr.appendChild(createCell(row.cls));
           tr.appendChild(createCell(row.section));
           tr.appendChild(createCell(row.bookName));
-          if (!isIssue) {
-            tr.appendChild(createCell(row.issueDate, 'text-rose-700 font-medium tabular-nums'));
-          }
+          if (!isIssue) tr.appendChild(createCell(row.issueDate, 'text-rose-700 font-medium tabular-nums'));
           tbody.appendChild(tr);
         });
         info.textContent = 'Showing 1 to ' + visible.length + ' of ' + filtered.length + ' entries';
         refreshIcons();
       };
 
+      window.exportDashboardTable = function (key, format) {
+        var isIssue = key === 'issue';
+        var searchVal = (document.getElementById(isIssue ? 'issue-search' : 'due-search').value || '').trim().toLowerCase();
+        var rows = isIssue ? state.issueRows : state.dueRows;
+        var filtered = rows.filter(function (row) {
+          return Object.values(row).some(function (v) { return String(v).toLowerCase().indexOf(searchVal) !== -1; });
+        });
+        var title = isIssue ? "Today's Issue Book(s)" : "Today's Due Book(s)";
+        if (filtered.length === 0) {
+          window.showToast('No records available to export for ' + title + '.');
+          return;
+        }
+        var headers = isIssue
+          ? ['User Type', 'Name', 'Class', 'Section', 'Book Name']
+          : ['User Type', 'Name', 'Class', 'Section', 'Book Name', 'Issue Date'];
+        var rowsData = filtered.map(function (r) {
+          return isIssue
+            ? [r.userType, r.name, r.cls, r.section, r.bookName]
+            : [r.userType, r.name, r.cls, r.section, r.bookName, r.issueDate || ''];
+        });
+        if (format === 'excel') {
+          downloadCsv(isIssue ? 'Todays_Issue_Books_2026-12-20.xls' : 'Todays_Due_Books_2026-12-20.xls', [headers].concat(rowsData));
+          window.showToast('Excel exported (' + filtered.length + ' record(s))');
+        } else {
+          openPrintableReport(title, headers, rowsData);
+        }
+      };
+
+      /* ==================== BOOK LIST VIEW ==================== */
+      function populateCategoryDropdown() {
+        var sel = document.getElementById('bl-category-filter');
+        if (!sel) return;
+        var current = sel.value;
+        var cats = {};
+        state.bookListRows.forEach(function (b) { if (b.category) cats[b.category] = true; });
+        while (sel.firstChild) sel.removeChild(sel.firstChild);
+        var optAll = document.createElement('option');
+        optAll.value = 'All';
+        optAll.textContent = 'All Categories';
+        sel.appendChild(optAll);
+        Object.keys(cats).sort().forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c;
+          o.textContent = c;
+          sel.appendChild(o);
+        });
+        sel.value = cats[current] ? current : 'All';
+      }
+
+      function getFilteredBookRows() {
+        var search = (document.getElementById('bl-search').value || '').trim().toLowerCase();
+        var lib = document.getElementById('bl-library-filter').value;
+        var cat = document.getElementById('bl-category-filter').value;
+
+        return state.bookListRows.filter(function (b) {
+          var okLib = lib === 'All' || b.libraryName === lib;
+          var okCat = cat === 'All' || b.category === cat;
+          var okSearch = !search ||
+            b.isbn.toLowerCase().indexOf(search) !== -1 ||
+            b.title.toLowerCase().indexOf(search) !== -1 ||
+            b.edition.toLowerCase().indexOf(search) !== -1 ||
+            b.category.toLowerCase().indexOf(search) !== -1 ||
+            b.accessionNo.toLowerCase().indexOf(search) !== -1 ||
+            b.authors.toLowerCase().indexOf(search) !== -1;
+          return okLib && okCat && okSearch;
+        });
+      }
+
+      function updateBulkBar() {
+        var count = Object.keys(state.selectedAccessionSet).length;
+        var bar = document.getElementById('bl-bulk-bar');
+        var label = document.getElementById('bl-selected-count');
+        if (count > 0) {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+          label.textContent = count + (count === 1 ? ' book selected' : ' books selected');
+        } else {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+        }
+      }
+
+      window.toggleAllBooks = function (masterCb) {
+        var filtered = getFilteredBookRows();
+        var limit = parseInt(document.getElementById('bl-entries').value, 10);
+        var pageSize = limit > 0 ? limit : filtered.length || 1;
+        var start = (state.bookPage - 1) * pageSize;
+        var visible = filtered.slice(start, start + pageSize);
+        if (masterCb.checked) {
+          visible.forEach(function (b) { state.selectedAccessionSet[b.accessionNo] = true; });
+        } else {
+          visible.forEach(function (b) { delete state.selectedAccessionSet[b.accessionNo]; });
+        }
+        window.renderBookListTable();
+      };
+
+      window.clearBookSelection = function () {
+        state.selectedAccessionSet = {};
+        var master = document.getElementById('bl-select-all');
+        if (master) master.checked = false;
+        window.renderBookListTable();
+      };
+
+      window.resetBookPageAndRender = function () {
+        state.bookPage = 1;
+        window.renderBookListTable();
+      };
+
+      window.changeBookPage = function (delta) {
+        state.bookPage += delta;
+        window.renderBookListTable();
+      };
+
+      function createBookActionButton(iconName, titleText, cls, handler) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = titleText;
+        btn.setAttribute('aria-label', titleText);
+        btn.className = 'w-7 h-7 rounded-md inline-flex items-center justify-center transition-colors cursor-pointer ' + cls;
+        var ic = document.createElement('i');
+        ic.setAttribute('data-lucide', iconName);
+        ic.className = 'w-3.5 h-3.5';
+        btn.appendChild(ic);
+        btn.onclick = handler;
+        return btn;
+      }
+
+      function findBookByAccession(acc) {
+        for (var i = 0; i < state.bookListRows.length; i++) {
+          if (state.bookListRows[i].accessionNo === acc) return state.bookListRows[i];
+        }
+        return null;
+      }
+
+      window.openBookViewModal = function (acc) {
+        var b = findBookByAccession(acc);
+        if (!b) return;
+        var body = document.getElementById('bl-view-body');
+        while (body.firstChild) body.removeChild(body.firstChild);
+
+        var titleEl = document.createElement('div');
+        titleEl.className = 'pb-3 border-b border-slate-100';
+        var h4 = document.createElement('h4');
+        h4.className = 'text-base font-bold text-[#004b85]';
+        h4.textContent = b.title;
+        var sub = document.createElement('p');
+        sub.className = 'text-xs text-slate-500 mt-0.5';
+        sub.textContent = 'Accession No.: ' + b.accessionNo + ' • ISBN: ' + b.isbn + ' • Author: ' + b.authors;
+        titleEl.appendChild(h4);
+        titleEl.appendChild(sub);
+        body.appendChild(titleEl);
+
+        var grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-3 text-xs';
+        var pairs = [
+          ['Library Name', b.libraryName],
+          ['Category', b.category],
+          ['Purchasing Date', b.purchasingDate],
+          ['Purchasing Price', '₹' + b.purchasingPrice.toFixed(2)],
+          ['Total Copies', String(b.totalCopies)],
+          ['Book Type', b.bookType],
+          ['Rack', b.rack || 'Not Set'],
+          ['Cupboard', b.cupboard || 'Not Set'],
+        ];
+        pairs.forEach(function (pair) {
+          var card = document.createElement('div');
+          card.className = 'bg-slate-50 rounded-lg border border-slate-200 px-3 py-2';
+          var k = document.createElement('div');
+          k.className = 'text-[10px] font-semibold uppercase tracking-wider text-slate-400';
+          k.textContent = pair[0];
+          var v = document.createElement('div');
+          v.className = 'font-semibold text-slate-800 mt-0.5';
+          v.textContent = pair[1];
+          card.appendChild(k);
+          card.appendChild(v);
+          grid.appendChild(card);
+        });
+        body.appendChild(grid);
+
+        var foot = document.createElement('div');
+        foot.className = 'pt-2 flex justify-end';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'px-4 py-2 rounded-lg bg-[#004b85] text-white text-xs font-semibold cursor-pointer';
+        closeBtn.textContent = 'Close';
+        closeBtn.onclick = function () { window.closeModal('bl-view-modal'); };
+        foot.appendChild(closeBtn);
+        body.appendChild(foot);
+
+        window.openModal('bl-view-modal');
+      };
+
+      window.openAddStockModal = function (acc) {
+        var b = findBookByAccession(acc);
+        if (!b) return;
+        state.activeBookAccession = acc;
+        document.getElementById('bl-add-stock-title').textContent = b.title + ' (Accession #' + b.accessionNo + ' • Current Copies: ' + b.totalCopies + ')';
+        document.getElementById('bl-add-lib').value = b.libraryName;
+        document.getElementById('bl-add-copies').value = '1';
+        window.openModal('bl-add-stock-modal');
+      };
+
+      window.submitAddStock = function (event) {
+        event.preventDefault();
+        var b = findBookByAccession(state.activeBookAccession);
+        if (!b) return;
+        var addCount = Math.max(1, parseInt(document.getElementById('bl-add-copies').value, 10) || 0);
+        b.totalCopies += addCount;
+        b.libraryName = document.getElementById('bl-add-lib').value;
+        kpis.totalCopies += addCount;
+        kpis.totalAvailable += addCount;
+        updateKpiDOM();
+        window.renderBookListTable();
+        window.closeModal('bl-add-stock-modal');
+        window.showToast('Added ' + addCount + ' copy(ies) to "' + b.title + '".');
+      };
+
+      window.openEditStockModal = function (acc) {
+        var b = findBookByAccession(acc);
+        if (!b) return;
+        state.activeBookAccession = acc;
+        document.getElementById('bl-edit-stock-title').textContent = b.title + ' (Accession #' + b.accessionNo + ')';
+        document.getElementById('bl-edit-lib').value = b.libraryName;
+        document.getElementById('bl-edit-copies').value = String(b.totalCopies);
+        window.openModal('bl-edit-stock-modal');
+      };
+
+      window.submitEditStock = function (event) {
+        event.preventDefault();
+        var b = findBookByAccession(state.activeBookAccession);
+        if (!b) return;
+        var newCopies = Math.max(0, parseInt(document.getElementById('bl-edit-copies').value, 10) || 0);
+        var diff = newCopies - b.totalCopies;
+        b.totalCopies = newCopies;
+        b.libraryName = document.getElementById('bl-edit-lib').value;
+        kpis.totalCopies = Math.max(0, kpis.totalCopies + diff);
+        kpis.totalAvailable = Math.max(0, kpis.totalAvailable + diff);
+        updateKpiDOM();
+        window.renderBookListTable();
+        window.closeModal('bl-edit-stock-modal');
+        window.showToast('Stock updated to ' + newCopies + ' copy(ies) for "' + b.title + '".');
+      };
+
+      window.openEditBookModal = function (acc) {
+        var b = findBookByAccession(acc);
+        if (!b) return;
+        state.activeBookAccession = acc;
+        document.getElementById('bl-edit-title').value = b.title;
+        document.getElementById('bl-edit-edition').value = b.edition;
+        document.getElementById('bl-edit-category').value = b.category;
+        document.getElementById('bl-edit-language').value = b.language;
+        document.getElementById('bl-edit-rack').value = b.rack;
+        window.openModal('bl-edit-modal');
+      };
+
+      window.submitEditBook = function (event) {
+        event.preventDefault();
+        var b = findBookByAccession(state.activeBookAccession);
+        if (!b) return;
+        b.title = document.getElementById('bl-edit-title').value.trim();
+        b.edition = document.getElementById('bl-edit-edition').value.trim();
+        b.category = document.getElementById('bl-edit-category').value.trim();
+        b.language = document.getElementById('bl-edit-language').value.trim();
+        b.rack = document.getElementById('bl-edit-rack').value.trim();
+        populateCategoryDropdown();
+        window.renderBookListTable();
+        window.closeModal('bl-edit-modal');
+        window.showToast('Updated book "' + b.title + '".');
+      };
+
+      window.submitGenerateBarcode = function (event) {
+        event.preventDefault();
+        var count = Math.max(1, parseInt(document.getElementById('bl-barcode-count').value, 10) || 1);
+        var type = document.getElementById('bl-barcode-type').value === 'isbn' ? 'ISBN' : 'Accession Number';
+        var selectedCount = Object.keys(state.selectedAccessionSet).length;
+        var targetCount = selectedCount > 0 ? selectedCount : getFilteredBookRows().length;
+        window.closeModal('bl-barcode-modal');
+        window.showToast('Generated ' + (count * targetCount) + ' ' + type + ' barcode label(s) for ' + targetCount + ' book(s).');
+      };
+
+      window.renderBookListTable = function () {
+        var tbody = document.getElementById('bl-tbody');
+        var info = document.getElementById('bl-info');
+        var badge = document.getElementById('bl-badge');
+        var filtered = getFilteredBookRows();
+
+        var totalCopies = 0;
+        var totalValue = 0;
+        filtered.forEach(function (b) {
+          totalCopies += Number(b.totalCopies) || 0;
+          totalValue += (Number(b.purchasingPrice) || 0) * (Number(b.totalCopies) || 1);
+        });
+
+        document.getElementById('bl-kpi-total').textContent = ERP_TOTAL_CATALOG.toLocaleString();
+        document.getElementById('bl-kpi-filtered').textContent = 'Showing ' + filtered.length + ' filtered entries';
+        document.getElementById('bl-kpi-copies').textContent = totalCopies.toLocaleString();
+        document.getElementById('bl-kpi-value').textContent = '₹' + totalValue.toFixed(2);
+        badge.textContent = filtered.length + (filtered.length === 1 ? ' Entry' : ' Entries');
+
+        var limit = parseInt(document.getElementById('bl-entries').value, 10);
+        var pageSize = limit > 0 ? limit : Math.max(1, filtered.length);
+        var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (state.bookPage > totalPages) state.bookPage = totalPages;
+        if (state.bookPage < 1) state.bookPage = 1;
+
+        var start = (state.bookPage - 1) * pageSize;
+        var visible = filtered.slice(start, start + pageSize);
+
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+        if (visible.length === 0) {
+          tbody.appendChild(createEmptyRow(21, 'No books found', 'Try adjusting your search query or dropdown filters.'));
+          info.textContent = 'Showing 0 to 0 of 0 entries (Total ERP catalog: 18,402)';
+        } else {
+          visible.forEach(function (b) {
+            var tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition-colors';
+
+            var cbTd = document.createElement('td');
+            cbTd.className = 'px-3 py-2.5 text-center';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'w-4 h-4 accent-[#004b85] cursor-pointer';
+            cb.checked = !!state.selectedAccessionSet[b.accessionNo];
+            cb.onchange = function () {
+              if (cb.checked) state.selectedAccessionSet[b.accessionNo] = true;
+              else delete state.selectedAccessionSet[b.accessionNo];
+              updateBulkBar();
+            };
+            cbTd.appendChild(cb);
+            tr.appendChild(cbTd);
+
+            tr.appendChild(createCell(String(b.srNo), 'tabular-nums text-slate-600'));
+            tr.appendChild(createMutedValueCell(b.cls));
+            tr.appendChild(createCell(b.isbn, 'font-mono text-xs text-slate-700'));
+            tr.appendChild(createCell(b.accessionNo, 'font-bold text-[#004b85] tabular-nums'));
+            tr.appendChild(createCell(b.title, 'font-semibold text-slate-900'));
+            tr.appendChild(createCell(b.libraryName, 'text-xs font-semibold text-slate-700'));
+            tr.appendChild(createMutedValueCell(b.eJournal));
+            tr.appendChild(createMutedValueCell(b.edition));
+            tr.appendChild(createCell(b.category, 'text-slate-700'));
+            tr.appendChild(createMutedValueCell(b.publication));
+            tr.appendChild(createCell(b.authors, 'text-slate-700'));
+            tr.appendChild(createMutedValueCell(b.language));
+            tr.appendChild(createMutedValueCell(b.rack));
+            tr.appendChild(createMutedValueCell(b.cupboard));
+            tr.appendChild(createCell(b.purchasingDate, 'tabular-nums text-xs text-slate-600'));
+            tr.appendChild(createCell('₹' + b.purchasingPrice.toFixed(2), 'tabular-nums font-semibold text-emerald-700 text-right'));
+            tr.appendChild(createMutedValueCell(b.vendor));
+            tr.appendChild(createCell(String(b.totalCopies), 'tabular-nums font-bold text-center text-slate-800'));
+
+            var typeTd = document.createElement('td');
+            typeTd.className = 'px-3 py-2.5 whitespace-nowrap';
+            var typeBadge = document.createElement('span');
+            typeBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-[#004b85] border border-sky-200';
+            typeBadge.textContent = b.bookType;
+            typeTd.appendChild(typeBadge);
+            tr.appendChild(typeTd);
+
+            var actionTd = document.createElement('td');
+            actionTd.className = 'px-3 py-2 whitespace-nowrap text-center sticky-action-td';
+            var btnGroup = document.createElement('div');
+            btnGroup.className = 'inline-flex items-center gap-1';
+            btnGroup.appendChild(createBookActionButton('eye', 'View Library Wise Books', 'bg-sky-50 text-[#004b85] hover:bg-sky-100 border border-sky-200', function () { window.openBookViewModal(b.accessionNo); }));
+            btnGroup.appendChild(createBookActionButton('plus', 'Add Stock', 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200', function () { window.openAddStockModal(b.accessionNo); }));
+            btnGroup.appendChild(createBookActionButton('minus', 'Edit Copies', 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200', function () { window.openEditStockModal(b.accessionNo); }));
+            btnGroup.appendChild(createBookActionButton('edit-3', 'Edit Book', 'bg-orange-50 text-[#f26311] hover:bg-orange-100 border border-orange-200', function () { window.openEditBookModal(b.accessionNo); }));
+            actionTd.appendChild(btnGroup);
+            tr.appendChild(actionTd);
+
+            tbody.appendChild(tr);
+          });
+          info.textContent = 'Showing ' + (start + 1) + ' to ' + (start + visible.length) + ' of ' + filtered.length + ' entries (Total ERP catalog: 18,402)';
+        }
+
+        document.getElementById('bl-page-indicator').textContent = String(state.bookPage);
+        document.getElementById('bl-prev-btn').disabled = state.bookPage <= 1;
+        document.getElementById('bl-next-btn').disabled = state.bookPage >= totalPages;
+        updateBulkBar();
+        refreshIcons();
+      };
+
+      window.exportBookList = function (format) {
+        if (format === 'print') {
+          window.print();
+          return;
+        }
+        var headers = [
+          'SR NO', 'Class', 'ISBN', 'Accession No.', 'Title', 'Library Name',
+          'E-Journal', 'Edition', 'Category', 'Publication', 'Authors', 'Language',
+          'Rack', 'Cupboard', 'Purchasing Date', 'Purchasing Price (Rs.)', 'Vendor', 'Total Copies', 'Book Type'
+        ];
+        var rows = getFilteredBookRows();
+        var rowsData = rows.map(function (b) {
+          return [
+            String(b.srNo), b.cls, b.isbn, b.accessionNo, b.title, b.libraryName,
+            b.eJournal, b.edition, b.category, b.publication, b.authors, b.language,
+            b.rack, b.cupboard, b.purchasingDate, b.purchasingPrice.toFixed(2), b.vendor, String(b.totalCopies), b.bookType
+          ];
+        });
+
+        if (format === 'copy') {
+          var ta = document.createElement('textarea');
+          ta.value = [headers].concat(rowsData).map(function (c) { return c.join('\t'); }).join('\n');
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          window.showToast('Copied ' + rows.length + ' book row(s) to clipboard.');
+          return;
+        }
+        if (format === 'pdf') {
+          openPrintableReport('Library Book List', headers, rowsData);
+          return;
+        }
+        downloadCsv(format === 'excel' ? 'SchoolMitra_Book_List.xls' : 'SchoolMitra_Book_List.csv', [headers].concat(rowsData));
+        window.showToast((format === 'excel' ? 'Excel' : 'CSV') + ' exported (' + rows.length + ' row(s)).');
+      };
+
+      /* ==================== STAFF RETURN REPORT ==================== */
       function getFilteredStaffRows() {
         var start = document.getElementById('sr-start-date').value;
         var end = document.getElementById('sr-end-date').value;
@@ -1900,9 +2646,7 @@
           var okStart = !start || row.returnDate >= start;
           var okEnd = !end || row.returnDate <= end;
           var okStatus = status === 'All' || row.fineStatus === status;
-          var okSearch = !search || Object.values(row).some(function (v) {
-            return String(v).toLowerCase().indexOf(search) !== -1;
-          });
+          var okSearch = !search || Object.values(row).some(function (v) { return String(v).toLowerCase().indexOf(search) !== -1; });
           return okStart && okEnd && okStatus && okSearch;
         });
       }
@@ -1965,6 +2709,54 @@
         refreshIcons();
       };
 
+      window.applyDatePreset = function (preset) {
+        var s = document.getElementById('sr-start-date');
+        var e = document.getElementById('sr-end-date');
+        var today = '2026-12-20';
+        if (preset === 'today') { s.value = today; e.value = today; }
+        else if (preset === '7d') { s.value = '2026-12-13'; e.value = today; }
+        else if (preset === 'month') { s.value = '2026-12-01'; e.value = today; }
+        else { s.value = ''; e.value = ''; }
+        window.renderStaffReturnTable();
+        window.showToast('Date filter updated.');
+      };
+
+      window.handleStaffSearch = function (event) {
+        event.preventDefault();
+        window.renderStaffReturnTable();
+        window.showToast('Report filtered.');
+      };
+
+      window.exportStaffReport = function (format) {
+        if (format === 'print') { window.print(); return; }
+        var headers = [
+          'Name', 'Type', 'Issued By', 'ID', 'Library Name', 'Book Title',
+          'Issue Date', 'Due Date', 'Return Date', 'Fine Status', 'Fine (Rs.)',
+          'Days of Issue', 'Issue Condition', 'Return Condition', 'Fine Remark'
+        ];
+        var rows = getFilteredStaffRows();
+        var rowsData = rows.map(function (r) {
+          return [
+            r.name, r.type, r.issuedBy, r.id, r.libraryName, r.bookTitle,
+            r.issueDate, r.dueDate, r.returnDate, r.fineStatus, String(r.fineRs),
+            String(r.daysOfIssue), r.issueCondition, r.returnCondition, r.fineRemark
+          ];
+        });
+        if (format === 'copy') {
+          var ta = document.createElement('textarea');
+          ta.value = [headers].concat(rowsData).map(function (c) { return c.join('\t'); }).join('\n');
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          window.showToast('Copied ' + rows.length + ' row(s)');
+          return;
+        }
+        downloadCsv(format === 'excel' ? 'staff-books-return-report.xls' : 'staff-books-return-report.csv', [headers].concat(rowsData));
+        window.showToast((format === 'excel' ? 'Excel' : 'CSV') + ' exported (' + rows.length + ' rows)');
+      };
+
+      /* ==================== QUICK ISSUE / RETURN SUBMITS ==================== */
       window.submitQuickIssue = function (event) {
         event.preventDefault();
         var name = document.getElementById('qi-name').value.trim();
@@ -1999,7 +2791,7 @@
           type: 'Staff/Student',
           issuedBy: 'Admin',
           id: 'RET-' + Math.floor(100 + Math.random() * 900),
-          libraryName: 'Central Library',
+          libraryName: 'SENIOR WING',
           bookTitle: bookTitle,
           issueDate: '2026-12-06',
           dueDate: '2026-12-20',
@@ -2025,217 +2817,12 @@
         window.showToast('Book Returned by ' + name);
       };
 
-      window.applyDatePreset = function (preset) {
-        var s = document.getElementById('sr-start-date');
-        var e = document.getElementById('sr-end-date');
-        var today = '2026-12-20';
-        if (preset === 'today') { s.value = today; e.value = today; }
-        else if (preset === '7d') { s.value = '2026-12-13'; e.value = today; }
-        else if (preset === 'month') { s.value = '2026-12-01'; e.value = today; }
-        else if (preset === 'year') { s.value = '2026-01-01'; e.value = today; }
-        window.renderStaffReturnTable();
-        window.showToast('Date filter updated.');
-      };
-
-      window.handleStaffSearch = function (event) {
-        event.preventDefault();
-        window.renderStaffReturnTable();
-        window.showToast('Report filtered.');
-      };
-
-      window.exportDashboardTable = function (key, format) {
-        var isIssue = key === 'issue';
-        var searchVal = (document.getElementById(isIssue ? 'issue-search' : 'due-search').value || '').trim().toLowerCase();
-        var rows = isIssue ? state.issueRows : state.dueRows;
-        var filtered = rows.filter(function (row) {
-          return Object.values(row).some(function (v) {
-            return String(v).toLowerCase().indexOf(searchVal) !== -1;
-          });
-        });
-
-        var reportTitle = isIssue ? "Today's Issue Book(s)" : "Today's Due Book(s)";
-
-        if (filtered.length === 0) {
-          window.showToast('No records available to export for ' + reportTitle + '.');
-          return;
-        }
-
-        var headers = isIssue
-          ? ['User Type', 'Name', 'Class', 'Section', 'Book Name']
-          : ['User Type', 'Name', 'Class', 'Section', 'Book Name', 'Issue Date'];
-
-        if (format === 'excel') {
-          var lines = [headers];
-          filtered.forEach(function (r) {
-            var cols = [r.userType, r.name, r.cls, r.section, r.bookName];
-            if (!isIssue) cols.push(r.issueDate || '');
-            lines.push(cols);
-          });
-
-          var csv = lines.map(function (c) {
-            return c.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
-          }).join('\n');
-
-          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = isIssue ? 'Todays_Issue_Books_2026-12-20.xls' : 'Todays_Due_Books_2026-12-20.xls';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          window.showToast('Excel exported (' + filtered.length + ' record(s))');
-          return;
-        }
-
-        if (format === 'pdf') {
-          var printWin = window.open('', '_blank', 'width=960,height=700');
-          if (!printWin) {
-            window.showToast('Popup blocked. Please allow popups to export PDF.');
-            return;
-          }
-
-          var doc = printWin.document;
-          doc.open();
-          doc.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>' + reportTitle + '</title></head><body></body></html>');
-          doc.close();
-
-          var style = doc.createElement('style');
-          style.textContent =
-            '@page { size: A4 portrait; margin: 16mm; }' +
-            'body { font-family: Inter, system-ui, -apple-system, sans-serif; color: #1e293b; margin: 0; }' +
-            '.header { border-bottom: 3px solid #004b85; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }' +
-            '.school { font-size: 18px; font-weight: 800; color: #004b85; margin: 0; }' +
-            '.subtitle { font-size: 12px; color: #475569; margin: 2px 0 0; }' +
-            '.meta { text-align: right; font-size: 11px; color: #475569; }' +
-            '.title { font-size: 14px; font-weight: 700; color: #f26311; margin: 0 0 10px; }' +
-            'table { width: 100%; border-collapse: collapse; font-size: 11px; }' +
-            'th { background: #004b85; color: #ffffff; text-align: left; padding: 8px 10px; border: 1px solid #004b85; text-transform: uppercase; letter-spacing: 0.04em; }' +
-            'td { padding: 7px 10px; border: 1px solid #cbd5e1; }' +
-            'tr:nth-child(even) td { background: #f8fafc; }' +
-            '.footer { margin-top: 16px; font-size: 10px; color: #64748b; text-align: center; }';
-          doc.head.appendChild(style);
-
-          var header = doc.createElement('div');
-          header.className = 'header';
-          var left = doc.createElement('div');
-          var h1 = doc.createElement('h1');
-          h1.className = 'school';
-          h1.textContent = 'RD Public School, Betul';
-          var sub = doc.createElement('p');
-          sub.className = 'subtitle';
-          sub.textContent = 'SchoolMitra Library Management System';
-          left.appendChild(h1);
-          left.appendChild(sub);
-
-          var right = doc.createElement('div');
-          right.className = 'meta';
-          var d1 = doc.createElement('div');
-          d1.textContent = 'Date: SUN, 20 DEC 2026';
-          var d2 = doc.createElement('div');
-          d2.textContent = 'Total Records: ' + filtered.length;
-          right.appendChild(d1);
-          right.appendChild(d2);
-
-          header.appendChild(left);
-          header.appendChild(right);
-          doc.body.appendChild(header);
-
-          var tHeading = doc.createElement('h2');
-          tHeading.className = 'title';
-          tHeading.textContent = reportTitle;
-          doc.body.appendChild(tHeading);
-
-          var table = doc.createElement('table');
-          var thead = doc.createElement('thead');
-          var hr = doc.createElement('tr');
-          headers.forEach(function (h) {
-            var th = doc.createElement('th');
-            th.textContent = h;
-            hr.appendChild(th);
-          });
-          thead.appendChild(hr);
-          table.appendChild(thead);
-
-          var tbody = doc.createElement('tbody');
-          filtered.forEach(function (r) {
-            var tr = doc.createElement('tr');
-            var vals = [r.userType, r.name, r.cls, r.section, r.bookName];
-            if (!isIssue) vals.push(r.issueDate || '');
-            vals.forEach(function (v) {
-              var td = doc.createElement('td');
-              td.textContent = String(v);
-              tr.appendChild(td);
-            });
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          doc.body.appendChild(table);
-
-          var footer = doc.createElement('div');
-          footer.className = 'footer';
-          footer.textContent = 'Generated from SchoolMitra Library Admin Portal';
-          doc.body.appendChild(footer);
-
-          printWin.focus();
-          setTimeout(function () {
-            printWin.print();
-          }, 200);
-          window.showToast('Opened printable PDF view for ' + reportTitle);
-        }
-      };
-
-      window.exportStaffReport = function (format) {
-        if (format === 'print') {
-          window.print();
-          return;
-        }
-        var headers = [
-          'Name', 'Type', 'Issued By', 'ID', 'Library Name', 'Book Title',
-          'Issue Date', 'Due Date', 'Return Date', 'Fine Status', 'Fine (Rs.)',
-          'Days of Issue', 'Issue Condition', 'Return Condition', 'Fine Remark'
-        ];
-        var rows = getFilteredStaffRows();
-        var lines = [headers];
-        rows.forEach(function (r) {
-          lines.push([
-            r.name, r.type, r.issuedBy, r.id, r.libraryName, r.bookTitle,
-            r.issueDate, r.dueDate, r.returnDate, r.fineStatus, String(r.fineRs),
-            String(r.daysOfIssue), r.issueCondition, r.returnCondition, r.fineRemark
-          ]);
-        });
-
-        if (format === 'copy') {
-          var ta = document.createElement('textarea');
-          ta.value = lines.map(function (c) { return c.join('\t'); }).join('\n');
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          window.showToast('Copied ' + rows.length + ' row(s)');
-          return;
-        }
-
-        var csv = lines.map(function (c) {
-          return c.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
-        }).join('\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = format === 'excel' ? 'staff-books-return-report.xls' : 'staff-books-return-report.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        window.showToast('CSV Exported (' + rows.length + ' rows)');
-      };
-
       // Initial render
+      populateCategoryDropdown();
       updateKpiDOM();
       window.renderDashboardTable('issue');
       window.renderDashboardTable('due');
+      window.renderBookListTable();
       window.renderStaffReturnTable();
       refreshIcons();
     })();
