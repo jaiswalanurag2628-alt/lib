@@ -11,6 +11,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -70,11 +71,15 @@
 
     <nav class="p-3 flex flex-col gap-1 flex-1 overflow-y-auto">
       <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/45">Live Class LMS</div>
+      <button type="button" data-sidebar-tab="dashboard" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-white text-navy font-semibold text-sm shadow-sm text-left">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
       <button type="button" data-sidebar-tab="create" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-white/85 hover:bg-white/10 hover:text-white font-medium text-sm transition-colors text-left">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         <span>Create Session</span>
       </button>
-      <button type="button" data-sidebar-tab="scheduled" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-white text-navy font-semibold text-sm shadow-sm text-left">
+      <button type="button" data-sidebar-tab="scheduled" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-white/85 hover:bg-white/10 hover:text-white font-medium text-sm transition-colors text-left">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
         <span>Scheduled Session</span>
       </button>
@@ -119,15 +124,17 @@
   <main class="lg:ml-60 pt-[94px] pb-12 px-4 sm:px-6 max-w-full">
     <div class="mb-5">
       <h1 id="pageTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Live Class</h1>
-      <p id="pageSubtitle" class="text-sm text-slate-500 mt-0.5">Manage live classes, scheduled sessions, teacher logs, and student attendance registers</p>
+      <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Real-time overview of live sessions, faculty punctuality, and student attendance</p>
     </div>
-
-    <!-- 4 Top Navigation Tabs -->
+    <!-- Top Navigation Tabs -->
     <div class="flex gap-1 border-b border-slate-200 mb-6 overflow-x-auto no-print">
+      <button type="button" data-tab="dashboard" class="tab-btn px-4 py-2.5 text-sm font-bold text-navy border-b-2 border-navy whitespace-nowrap transition-colors">
+        Dashboard
+      </button>
       <button type="button" data-tab="create" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-navy border-b-2 border-transparent whitespace-nowrap transition-colors">
         Create Session
       </button>
-      <button type="button" data-tab="scheduled" class="tab-btn px-4 py-2.5 text-sm font-bold text-navy border-b-2 border-navy whitespace-nowrap transition-colors">
+      <button type="button" data-tab="scheduled" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-navy border-b-2 border-transparent whitespace-nowrap transition-colors">
         Scheduled Session
       </button>
       <button type="button" data-tab="teacher" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-navy border-b-2 border-transparent whitespace-nowrap transition-colors">
@@ -137,6 +144,149 @@
         Student Attendance
       </button>
     </div>
+
+    <!-- ==================== TAB 0: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Live Class Schedule KPI Strip -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Class Schedule Overview</h2>
+          </div>
+          <button type="button" onclick="switchTab('scheduled')" class="text-xs font-bold text-navy hover:text-orangeAccent">Open Schedule →</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Scheduled</p>
+            <p id="dSchedTotal" class="text-2xl font-extrabold text-navy mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">All sessions</p>
+          </div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Completed</p>
+            <p id="dSchedCompleted" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600/80 mt-0.5">Past dates</p>
+          </div>
+          <div class="rounded-lg bg-orange-50 border border-orange-200/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-orange-700">Today / Active</p>
+            <p id="dSchedToday" class="text-2xl font-extrabold text-orangeAccent mt-1">0</p>
+            <p id="dSchedTodayDate" class="text-[11px] text-orange-600/80 mt-0.5">Today</p>
+          </div>
+          <div class="rounded-lg bg-sky-50 border border-sky-200/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Upcoming</p>
+            <p id="dSchedUpcoming" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+            <p class="text-[11px] text-sky-600/80 mt-0.5">Future dates</p>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-200/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Recurring Series</p>
+            <p id="dSchedRecurring" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            <p class="text-[11px] text-amber-600/80 mt-0.5">Multi-day plans</p>
+          </div>
+          <div class="rounded-lg bg-purple-50 border border-purple-200/70 p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-purple-700">Licenses Used</p>
+            <p id="dSchedLicenses" class="text-2xl font-extrabold text-purple-700 mt-1">0</p>
+            <p class="text-[11px] text-purple-600/80 mt-0.5">Out of 43 slots</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Scheduled Classes</p>
+            <p id="dKpiScheduled" class="text-3xl font-extrabold text-navy mt-1">0</p>
+            <p id="dKpiRecurring" class="text-xs text-slate-500 mt-1 font-medium">0 recurring</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-sky-50 text-navy flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Teacher On-Time Rate</p>
+            <p id="dKpiOnTimeRate" class="text-3xl font-extrabold text-emerald-700 mt-1">0%</p>
+            <p id="dKpiLateCount" class="text-xs text-amber-600 mt-1 font-semibold">0 late joins logged</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Avg. Student Attendance</p>
+            <p id="dKpiAvgStudent" class="text-3xl font-extrabold text-navy mt-1">0%</p>
+            <p class="text-xs text-slate-500 mt-1 font-medium">Across August 2026</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Below 75% Alert</p>
+            <p id="dKpiLowStudents" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+            <p class="text-xs text-rose-600 mt-1 font-semibold">Students need follow-up</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Subject-Wise Student Attendance (%)</h2>
+              <p class="text-xs text-slate-500">Average participation across core live class subjects</p>
+            </div>
+            <button type="button" onclick="switchTab('student'); setStudentMode('subject');" class="text-xs font-bold text-navy hover:text-orangeAccent">View Full Matrix →</button>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="subjectBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900">Teacher Punctuality</h2>
+            <p class="text-xs text-slate-500">On-Time vs Late join distribution</p>
+          </div>
+          <div class="h-52 relative flex items-center justify-center flex-1">
+            <canvas id="teacherDonutChart"></canvas>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span id="dDonutOnTime" class="text-emerald-700">On Time: 0</span>
+            <span id="dDonutLate" class="text-amber-600">Late: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actionable Lists Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Upcoming Sessions -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Upcoming / Recent Live Sessions</h2>
+            <button type="button" onclick="switchTab('scheduled')" class="text-xs font-bold text-navy hover:text-orangeAccent">Manage All →</button>
+          </div>
+          <div id="dUpcomingList" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+
+        <!-- Low Attendance Watchlist -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Attendance Watchlist (&lt; 75%)</h2>
+            <button type="button" onclick="switchTab('student'); setStudentMode('register');" class="text-xs font-bold text-rose-600 hover:underline">Open Register →</button>
+          </div>
+          <div id="dWatchlist" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== TAB 1: CREATE SESSION ==================== -->
     <section id="view-create" class="hidden space-y-6">
@@ -1677,6 +1827,7 @@
 
     // ==================== TOP TAB SWITCHER ====================
     const tabMeta = {
+      dashboard: { title: "Live Class Dashboard", subtitle: "Real-time overview of live sessions, faculty punctuality, and student attendance" },
       create: { title: "Live Class", subtitle: "Import from Excel or schedule a new live class session" },
       scheduled: { title: "Live Class", subtitle: "Filter, search, duplicate, edit, delete, or view scheduled sessions" },
       teacher: { title: "Teacher Attendance", subtitle: "Live class join logs, KPI metrics, and punctuality status" },
@@ -1684,7 +1835,7 @@
     };
 
     function switchTab(tabId) {
-      ["create", "scheduled", "teacher", "student"].forEach(id => {
+      ["dashboard", "create", "scheduled", "teacher", "student"].forEach(id => {
         document.getElementById(`view-${id}`).classList.toggle("hidden", id !== tabId);
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1703,6 +1854,7 @@
       document.getElementById("pageSubtitle").textContent = tabMeta[tabId].subtitle;
       closeSidebar();
 
+      if (tabId === "dashboard") renderDashboard();
       if (tabId === "scheduled") renderScheduled();
       if (tabId === "teacher") renderTeachers();
       if (tabId === "student") renderStudentActiveMode();
@@ -2602,11 +2754,164 @@
       document.getElementById("subjectLogChevron").classList.toggle("rotate-180");
     });
 
+    // ==================== 0. DASHBOARD & CHARTS ====================
+    let subjectChartInstance = null;
+    let teacherChartInstance = null;
+
+    function renderDashboard() {
+      // KPI 1: Scheduled Sessions & Detailed Schedule Breakdown
+      const totalSched = scheduledData.length;
+      const recurringCount = scheduledData.filter(r => r.recurring === "Yes").length;
+      const refDate = "2026-08-26"; // Reference "Today" aligned with sample schedule data
+      const completedCount = scheduledData.filter(r => r.date < refDate).length;
+      const todayCount = scheduledData.filter(r => r.date === refDate).length;
+      const upcomingCount = scheduledData.filter(r => r.date > refDate).length;
+      const uniqueLicenses = new Set(
+        scheduledData.map(r => {
+          const m = r.slot.match(/\((L\d+)\)/);
+          return m ? m[1] : null;
+        }).filter(Boolean)
+      ).size;
+
+      document.getElementById("dSchedTotal").textContent = totalSched;
+      document.getElementById("dSchedCompleted").textContent = completedCount;
+      document.getElementById("dSchedToday").textContent = todayCount;
+      document.getElementById("dSchedTodayDate").textContent = refDate;
+      document.getElementById("dSchedUpcoming").textContent = upcomingCount;
+      document.getElementById("dSchedRecurring").textContent = recurringCount;
+      document.getElementById("dSchedLicenses").textContent = `${uniqueLicenses}/43`;
+
+      document.getElementById("dKpiScheduled").textContent = totalSched;
+      document.getElementById("dKpiRecurring").textContent = `${upcomingCount} upcoming • ${recurringCount} recurring`;
+
+      // KPI 2: Teacher Punctuality
+      const totalTeacherLogs = teacherData.length;
+      const onTimeCount = teacherData.filter(r => r.status === "On Time").length;
+      const lateCount = teacherData.filter(r => r.status === "Late").length;
+      const onTimeRate = totalTeacherLogs ? Math.round((onTimeCount / totalTeacherLogs) * 100) : 0;
+
+      document.getElementById("dKpiOnTimeRate").textContent = `${onTimeRate}%`;
+      document.getElementById("dKpiLateCount").textContent = `${lateCount} late joins logged`;
+      document.getElementById("dDonutOnTime").textContent = `On Time: ${onTimeCount}`;
+      document.getElementById("dDonutLate").textContent = `Late: ${lateCount}`;
+
+      // KPI 3 & 4: Student Attendance Average & Watchlist (< 75%)
+      const studentStats = studentsMaster.map(s => {
+        const daily = getMonthDailyStatuses(s, "2026-08");
+        const w = daily.filter(d => d.status !== "H").length;
+        const p = daily.filter(d => d.status === "P").length;
+        return { student: s, pct: w ? Math.round((p / w) * 100) : 0 };
+      });
+      const avgStudentPct = studentStats.length
+        ? Math.round(studentStats.reduce((sum, x) => sum + x.pct, 0) / studentStats.length)
+        : 0;
+      const lowList = studentStats.filter(x => x.pct < 75).sort((a, b) => a.pct - b.pct);
+      document.getElementById("dKpiAvgStudent").textContent = `${avgStudentPct}%`;
+      document.getElementById("dKpiLowStudents").textContent = lowList.length;
+
+      // Upcoming / Recent Sessions List
+      const upcoming = scheduledData.slice(0, 4);
+      document.getElementById("dUpcomingList").innerHTML = upcoming.length
+        ? upcoming.map(r => `
+          <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${r.subject} <span class="text-slate-400 font-medium">• ${r.section}</span></div>
+              <div class="text-xs text-slate-500 truncate">${r.teacher}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-mono font-bold text-navy">${r.slot.split(" ")[0]}</div>
+              <div class="text-[11px] text-slate-400">${r.date}</div>
+            </div>
+          </div>`).join("")
+        : `<div class="p-6 text-center text-slate-400">No scheduled sessions yet.</div>`;
+
+      // Low Attendance Watchlist
+      document.getElementById("dWatchlist").innerHTML = lowList.length
+        ? lowList.map(x => `
+          <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-rose-50/40">
+            <div class="min-w-0">
+              <button type="button" data-dash-card="${x.student.adm}" class="font-bold text-navy hover:text-orangeAccent hover:underline text-left truncate">${x.student.name}</button>
+              <div class="text-xs text-slate-500">${x.student.adm} • Class ${x.student.section}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">${x.pct}%</span>
+            </div>
+          </div>`).join("")
+        : `<div class="p-6 text-center text-emerald-700 font-semibold">All students are at or above 75%!</div>`;
+
+      document.querySelectorAll("button[data-dash-card]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedStudentAdm = btn.dataset.dashCard;
+          switchTab("student");
+          setStudentMode("card");
+        });
+      });
+
+      // Charts (guarded if Chart.js loads cleanly)
+      if (typeof Chart !== "undefined") {
+        const subjectAvgs = CORE_SUBJECTS.map(sub => {
+          let totH = 0, totA = 0;
+          studentsMaster.forEach(s => {
+            for (let m = 0; m <= 8; m++) {
+              const st = getSubjectMonthStats(s, sub, m);
+              if (st) { totH += st.held; totA += st.attended; }
+            }
+          });
+          return totH ? Math.round((totA / totH) * 100) : 0;
+        });
+
+        const barCtx = document.getElementById("subjectBarChart").getContext("2d");
+        if (subjectChartInstance) subjectChartInstance.destroy();
+        subjectChartInstance = new Chart(barCtx, {
+          type: "bar",
+          data: {
+            labels: CORE_SUBJECTS,
+            datasets: [{
+              label: "Avg. Attendance %",
+              data: subjectAvgs,
+              backgroundColor: subjectAvgs.map(v => v >= 85 ? "#10b981" : v >= 75 ? "#f59e0b" : "#ef4444"),
+              borderRadius: 6,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        const donutCtx = document.getElementById("teacherDonutChart").getContext("2d");
+        if (teacherChartInstance) teacherChartInstance.destroy();
+        teacherChartInstance = new Chart(donutCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["On Time", "Late"],
+            datasets: [{
+              data: [onTimeCount, lateCount],
+              backgroundColor: ["#10b981", "#f59e0b"],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: { legend: { position: "bottom" } }
+          }
+        });
+      }
+    }
+
     // ==================== INIT ====================
     initCreateForm();
     populateTeacherFilters();
     initStudentFilters();
-    switchTab("scheduled");
+    switchTab("dashboard");
   </script>
 </body>
 </html>
